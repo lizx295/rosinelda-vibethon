@@ -41,7 +41,7 @@ export default function InventoryPage() {
       />
       <div className="mb-4 flex gap-2" role="tablist">
         {(["insumos", "movimientos"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-10 rounded-full px-5 font-brand text-sm capitalize ${tab === t ? "bg-primary text-primary-ink" : "bg-surface text-muted"}`}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-10 rounded-full px-5 font-brand text-sm ${tab === t ? "bg-primary text-primary-ink" : "bg-surface text-muted"}`}>
             {t === "insumos" ? "Insumos" : "Historial de movimientos"}
           </button>
         ))}

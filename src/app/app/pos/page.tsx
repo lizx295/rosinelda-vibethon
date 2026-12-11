@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, centsFromInput, useApi } from "@/lib/client";
 import { computeTotals, bpToPercent, formatMoney } from "@/lib/money";
 import type { Product } from "@/lib/queries";
-import { Badge, Button, ErrorState, Input, Modal, Select, Skeleton, useToast } from "@/components/ui";
+import { Button, ErrorState, Input, Modal, Select, Skeleton, useToast } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { PaymentDialog } from "@/components/app/PaymentDialog";
 
@@ -359,7 +359,7 @@ export default function PosPage() {
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-2">
                       <img src={p.image_url ?? ""} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-enabled:group-hover:scale-105" />
-                      {p.promo_percent > 0 && <Badge tone="accent" className="absolute left-2 top-2 bg-accent text-white">−{p.promo_percent} %</Badge>}
+                      {p.promo_percent > 0 && <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-0.5 font-brand text-xs text-white">−{p.promo_percent} %</span>}
                       {n > 0 && <span className="absolute right-2 top-2 grid size-7 animate-pop place-items-center rounded-full bg-primary font-brand text-sm text-primary-ink">{n}</span>}
                       {out && <span className="absolute inset-x-0 bottom-0 bg-danger/90 py-1 text-center font-brand text-xs text-white">Sin stock</span>}
                     </div>

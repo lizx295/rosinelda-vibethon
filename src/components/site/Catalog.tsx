@@ -1,0 +1,74 @@
+"use client";
+import { useMemo, useRef, useState } from "react";
+import { formatMoney, percentOf } from "@/lib/money";
+import { Icon } from "@/components/Icon";
+
+export type PublicProduct = {
+  id: number; name: string; description: string; price_cents: number; image_url: string | null; video_url: string | null;
+  category: string; category_slug: string; kind: string; featured: number; promo_percent: number; sold_out: boolean;
+};
+
+function Card({ p, i }: { p: PublicProduct; i: number }) {
+  const v = useRef<HTMLVideoElement>(null);
+  const final = p.promo_percent ? p.price_cents - percentOf(p.price_cents, p.promo_percent) : p.price_cents;
+  return (
+    <article
+      className="group relative flex animate-rise flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+      style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
+      onMouseEnter={() => v.current?.play().catch(() => {})}
+      onMouseLeave={() => { if (v.current) { v.current.pause(); v.current.currentTime = 0; } }}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
+        <img src={p.image_url ?? ""} alt={p.name} loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" />
+        {p.video_url && (
+          <video ref={v} src={p.video_url} muted loop playsInline preload="none" className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
+        )}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {p.promo_percent > 0 && <span className="rounded-full bg-rosa px-2.5 py-1 font-brand text-xs text-white">−{p.promo_percent} %</span>}
+          {p.featured ? <span className="rounded-full bg-amarillo px-2.5 py-1 font-brand text-xs text-cafe">Favorito</span> : null}
+          {p.sold_out && <span className="rounded-full bg-cafe/85 px-2.5 py-1 font-brand text-xs text-crema">Agotado hoy</span>}
+        </div>
+        {p.video_url && <span className="absolute bottom-3 right-3 grid size-8 place-items-center rounded-full bg-black/40 text-white backdrop-blur transition group-hover:opacity-0"><Icon name="play" className="size-4" /></span>}
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <p className="text-xs uppercase tracking-wider text-muted">{p.category}</p>
+        <h3 className="mt-0.5 font-display text-xl font-semibold text-primary">{p.name}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>
+        <p className="tabular mt-auto pt-3 font-brand text-lg text-ink">
+          {p.promo_percent > 0 && <s className="mr-2 text-sm text-muted">{formatMoney(p.price_cents)}</s>}
+          {formatMoney(final)} <span className="text-xs font-normal text-muted">+ IVA</span>
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export function Catalog({ products }: { products: PublicProduct[] }) {
+  const cats = useMemo(() => {
+    const m = new Map<string, string>();
+    products.forEach((p) => m.set(p.category_slug, p.category));
+    return [...m.entries()];
+  }, [products]);
+  const [cat, setCat] = useState(cats[0]?.[0] ?? "");
+  const list = products.filter((p) => p.category_slug === cat);
+  return (
+    <div>
+      <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2" role="tablist" aria-label="Categorías del menú">
+        {cats.map(([slug, name]) => (
+          <button
+            key={slug}
+            role="tab"
+            aria-selected={cat === slug}
+            onClick={() => setCat(slug)}
+            className={`h-11 shrink-0 rounded-full px-5 font-brand transition ${cat === slug ? "bg-primary text-primary-ink shadow-soft" : "border border-line bg-surface text-muted hover:text-ink"}`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div key={cat} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {list.map((p, i) => <Card key={p.id} p={p} i={i} />)}
+      </div>
+    </div>
+  );
+}

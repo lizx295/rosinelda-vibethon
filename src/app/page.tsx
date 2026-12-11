@@ -1,69 +1,222 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { activePromotions, flavorOfTheDay, listProducts, publicSettings } from "@/lib/queries";
+import { formatMoney, percentOf } from "@/lib/money";
+import { Logo, Swirl } from "@/components/Logo";
+import { Icon, type IconName } from "@/components/Icon";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Hero } from "@/components/site/Hero";
+import { Catalog } from "@/components/site/Catalog";
 
-export default function Home() {
+/* ------------------------------------------------------------------ layout */
+
+function Nav() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className="mx-auto mt-3 flex max-w-6xl items-center gap-3 rounded-full border border-white/20 bg-[#2b1609]/55 px-4 py-2 text-crema shadow-lg backdrop-blur-md md:px-5">
+        <a href="#inicio" className="h-11" aria-label="Rosinelda, inicio">
+          <Logo className="h-11 text-[16px]" light />
+        </a>
+        <nav className="ml-auto hidden items-center gap-1 font-brand text-sm md:flex" aria-label="Secciones">
+          {[["#catalogo", "Menú"], ["#promociones", "Promociones"], ["#nosotros", "Nosotros"], ["#contacto", "Contacto"]].map(([h, l]) => (
+            <a key={h} href={h} className="rounded-full px-3 py-2 transition hover:bg-white/10">{l}</a>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-2 md:ml-2">
+          <ThemeToggle className="border-white/25 bg-white/10 text-crema hover:bg-white/20" />
+          <Link href="/login" className="hidden h-10 items-center gap-1.5 rounded-full bg-rosa px-4 font-brand text-sm text-white hover:brightness-110 sm:inline-flex">
+            <Icon name="lock" className="size-4" /> Gestión
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+    </header>
+  );
+}
+
+function SectionTitle({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
+  return (
+    <div className="mb-10 max-w-2xl">
+      <p className="mb-2 font-brand text-sm uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
+      <h2 className="font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">{title}</h2>
+      {children && <p className="mt-3 text-lg text-muted">{children}</p>}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ datos en vivo */
+
+async function LiveSections() {
+  await connection(); // siempre datos frescos de Turso: lo que cambie el panel aparece aquí
+  const [products, promos, flavor, s] = await Promise.all([listProducts({ onlyActive: true }), activePromotions(), flavorOfTheDay(), publicSettings()]);
+  const publicProducts = products.map(({ available, ...p }) => ({ ...p, sold_out: available !== null && available < 1 }));
+  const wa = (s.store_whatsapp ?? "").replace(/\D/g, "");
+
+  const contact: { icon: IconName; label: string; value: string; href?: string }[] = [
+    { icon: "pin", label: "Dirección", value: s.store_address },
+    { icon: "clock", label: "Horario", value: s.store_hours },
+    { icon: "phone", label: "Teléfono", value: s.store_phone, href: `tel:${(s.store_phone ?? "").replace(/[^\d+]/g, "")}` },
+    { icon: "whatsapp", label: "WhatsApp", value: s.store_whatsapp, href: `https://wa.me/${wa}` },
+    { icon: "mail", label: "Correo", value: s.store_email, href: `mailto:${s.store_email}` },
+    { icon: "instagram", label: "Instagram", value: s.store_instagram },
+    { icon: "facebook", label: "Facebook", value: s.store_facebook },
+  ];
+
+  return (
+    <>
+      {/* Helado del día */}
+      {flavor && (
+        <section className="mx-auto -mt-6 max-w-6xl px-5">
+          <div className="relative grid animate-rise items-center gap-6 overflow-hidden rounded-[2rem] border border-line bg-surface p-6 shadow-soft md:grid-cols-[auto_1fr_auto] md:p-8">
+            <img src={flavor.image_url ?? ""} alt={flavor.name} className="size-28 rounded-3xl object-cover md:size-32" />
+            <div>
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 font-brand text-sm text-accent">
+                <Icon name="star" className="size-4" /> Helado del día
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-semibold text-primary">{flavor.name.replace("Bola de ", "Helado de ")}</h2>
+              <p className="text-muted">El sabor más pedido de la semana en La Rosinelda: {Number(flavor.sold)} bolas servidas. {flavor.description}</p>
+            </div>
+            <a href="#catalogo" className="inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-primary px-6 font-brand text-primary-ink md:justify-self-end">
+              Ver sabores <Icon name="chevronRight" className="size-4" />
+            </a>
+          </div>
+        </section>
+      )}
+
+      {/* Promociones */}
+      <section id="promociones" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24">
+        <SectionTitle eyebrow="Promociones" title="Para compartir y repetir">Ofertas vigentes en el local. Se actualizan desde el panel de gestión.</SectionTitle>
+        {promos.length ? (
+          <div className="grid gap-6 md:grid-cols-3">
+            {promos.map((p, i) => (
+              <article key={p.id} className="group relative isolate flex min-h-80 animate-rise flex-col justify-end overflow-hidden rounded-[2rem] p-6 text-crema shadow-soft" style={{ animationDelay: `${i * 80}ms` }}>
+                <img src={p.image_url ?? "/media/artes/portada.jpg"} alt="" className="absolute inset-0 -z-20 size-full object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1609] via-[#2b1609]/60 to-transparent" />
+                {p.badge && <span className="mb-auto self-start rounded-full bg-rosa px-3 py-1 font-brand text-sm text-white">{p.badge}</span>}
+                <h3 className="font-display text-2xl font-semibold">{p.title}</h3>
+                <p className="mt-1 text-sm opacity-90">{p.description}</p>
+                {p.product_name && p.price_cents !== null && (
+                  <p className="tabular mt-3 font-brand text-xl">
+                    {p.discount_percent > 0 && <s className="mr-2 text-base opacity-70">{formatMoney(Number(p.price_cents))}</s>}
+                    {formatMoney(Number(p.price_cents) - percentOf(Number(p.price_cents), Number(p.discount_percent)))}
+                  </p>
+                )}
+                {p.ends_on && <p className="mt-1 text-xs opacity-75">Válida hasta el {p.ends_on.split("-").reverse().join("/")}</p>}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted">Pronto tendremos nuevas promociones.</p>
+        )}
+      </section>
+
+      {/* Catálogo */}
+      <section id="catalogo" className="scroll-mt-24 bg-surface-2/60 py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionTitle eyebrow="Nuestro menú" title="Copas, sabores, café y antojos">Precios en dólares, sin IVA. Pasa el cursor sobre un producto para verlo en video.</SectionTitle>
+          <Catalog products={publicProducts} />
         </div>
-      </main>
+      </section>
+
+      {/* Nosotros */}
+      <section id="nosotros" className="mx-auto grid max-w-6xl scroll-mt-24 items-center gap-12 px-5 py-24 md:grid-cols-2">
+        <div>
+          <SectionTitle eyebrow="Nuestra historia" title={`Tradición ibarreña desde ${s.store_since ?? "1988"}`} />
+          <p className="text-lg text-muted">{s.about_text}</p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+            {([["sparkle", "100 % natural", "Frutas frescas, sin colorantes"], ["icecream", "Artesanal", "Preparado cada día en el local"], ["star", "Alta calidad", "Nutritivo y sabroso"]] as [IconName, string, string][]).map(([ic, t, d]) => (
+              <li key={t} className="rounded-2xl border border-line bg-surface p-4">
+                <Icon name={ic} className="size-7 text-accent" />
+                <p className="mt-2 font-brand">{t}</p>
+                <p className="text-sm text-muted">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative grid grid-cols-2 gap-4">
+          <img src="/media/fotos/waffles.jpg" alt="Waffles Rosinelda" className="aspect-[3/4] w-full rounded-[2rem] object-cover shadow-soft" />
+          <img src="/media/fotos/frozen-de-sabores.jpg" alt="Frozen de sabores" className="mt-12 aspect-[3/4] w-full rounded-[2rem] object-cover shadow-soft" />
+          <div className="absolute -bottom-6 left-1/2 grid size-28 -translate-x-1/2 place-items-center rounded-full border-4 border-bg bg-surface shadow-soft">
+            <Swirl className="h-20" />
+          </div>
+        </div>
+      </section>
+
+      {/* Contacto */}
+      <section id="contacto" className="scroll-mt-24 bg-cafe py-24 text-crema">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-2">
+          <div>
+            <p className="mb-2 font-brand text-sm uppercase tracking-[0.2em] text-amarillo">Visítanos</p>
+            <h2 className="font-display text-4xl font-semibold md:text-5xl">Te esperamos en Ibarra</h2>
+            <ul className="mt-8 space-y-4">
+              {contact.filter((c) => c.value).map((c) => (
+                <li key={c.label} className="flex items-start gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10"><Icon name={c.icon} className="size-5 text-amarillo" /></span>
+                  <span>
+                    <span className="block text-sm opacity-70">{c.label}</span>
+                    {c.href ? <a href={c.href} className="font-brand underline-offset-4 hover:underline" target={c.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{c.value}</a> : <span className="font-brand">{c.value}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-xs opacity-60">Datos de contacto de demostración para la VibeThon 2026.</p>
+          </div>
+          {/* Mapa ilustrado en SVG (sin servicios externos) */}
+          <div className="relative overflow-hidden rounded-[2rem] bg-[#3b2214] p-4">
+            <svg viewBox="0 0 400 320" className="w-full" role="img" aria-label="Mapa ilustrativo del centro de Ibarra con la ubicación de Rosinelda">
+              <rect width="400" height="320" fill="#3b2214" />
+              <g stroke="#5c3a26" strokeWidth="14" strokeLinecap="round">
+                <path d="M-10 70 H410 M-10 160 H410 M-10 250 H410 M70 -10 V330 M190 -10 V330 M310 -10 V330" />
+              </g>
+              <g stroke="#7a5038" strokeWidth="2" strokeDasharray="8 8"><path d="M-10 160 H410 M190 -10 V330" /></g>
+              <rect x="210" y="84" width="84" height="60" rx="10" fill="#2f8a4c" opacity=".55" />
+              <text x="252" y="118" textAnchor="middle" fill="#fff6ec" fontSize="11" opacity=".8">Parque</text>
+              <g fill="#fff6ec" fontSize="11" opacity=".75">
+                <text x="20" y="152">Calle Bolívar</text>
+                <text x="198" y="300" transform="rotate(-90 198 300)">Pedro Moncayo</text>
+                <text x="320" y="62">Av. Teodoro Gómez</text>
+              </g>
+              <g transform="translate(190 160)">
+                <circle r="34" fill="#E81F76" opacity=".2"><animate attributeName="r" values="18;40;18" dur="2.4s" repeatCount="indefinite" /><animate attributeName="opacity" values=".35;0;.35" dur="2.4s" repeatCount="indefinite" /></circle>
+                <path d="M0 0 C-16 -18 -16 -40 0 -44 C16 -40 16 -18 0 0Z" fill="#E81F76" stroke="#fff6ec" strokeWidth="2" transform="translate(0 -2)" />
+                <circle cy="-30" r="6" fill="#fff6ec" />
+              </g>
+              <rect x="206" y="170" width="140" height="44" rx="12" fill="#fff6ec" />
+              <text x="276" y="190" textAnchor="middle" fontSize="13" fontWeight="700" fill="#5c3317">Rosinelda</text>
+              <text x="276" y="205" textAnchor="middle" fontSize="10" fill="#7a5b47">heladería · cafetería</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function LiveFallback() {
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-5 py-16" aria-busy="true" aria-label="Cargando menú">
+      <div className="skeleton h-40 rounded-[2rem]" />
+      <div className="grid gap-6 md:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-80 rounded-[2rem]" />)}</div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton h-72 rounded-3xl" />)}</div>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <div id="inicio">
+      <Nav />
+      <Hero />
+      <Suspense fallback={<LiveFallback />}>
+        <LiveSections />
+      </Suspense>
+      <footer className="border-t border-line bg-bg py-10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm text-muted">
+          <Logo className="h-12 text-[16px]" />
+          <p>Proyecto de demostración · VibeThon 2026 · IEEE Computer Society UTN SBC</p>
+          <Link href="/login" className="font-brand text-accent hover:underline">Acceso para el personal</Link>
+        </div>
+      </footer>
     </div>
   );
 }

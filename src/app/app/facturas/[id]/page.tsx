@@ -78,7 +78,7 @@ export default function InvoicePage() {
             <span className="-rotate-12 rounded-2xl border-8 border-[#c81d2b]/40 px-8 py-2 font-brand text-6xl tracking-widest text-[#c81d2b]/40 sm:text-8xl">ANULADA</span>
           </div>
         )}
-        <header className="flex flex-wrap items-start justify-between gap-6 border-b border-[#ecd9c6] pb-6">
+        <header className="grid items-start gap-6 border-b sm:grid-cols-[1fr_auto] border-[#ecd9c6] pb-6">
           <div className="flex items-center gap-3">
             <Swirl className="h-16" />
             <div>
@@ -88,7 +88,7 @@ export default function InvoicePage() {
               <p className="max-w-xs text-xs text-[#7a5b47]">{store.store_address}</p>
             </div>
           </div>
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="font-brand text-sm uppercase tracking-wider text-[#e81f76]">Factura</p>
             <p className="tabular font-brand text-xl">{invoiceNumber(i.number, store.invoice_establishment, store.invoice_point)}</p>
             <p className="text-sm text-[#7a5b47]">Emitida: {fmtDate(i.created_at)}</p>

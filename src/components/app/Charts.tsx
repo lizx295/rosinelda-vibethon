@@ -9,7 +9,7 @@ import { useState } from "react";
 type Datum = { label: string; value: number; display: string; hint?: string };
 
 function niceMax(v: number) {
-  if (v <= 0) return 1;
+  if (v <= 0) return 100;
   const p = Math.pow(10, Math.floor(Math.log10(v)));
   const n = v / p;
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;

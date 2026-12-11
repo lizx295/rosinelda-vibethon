@@ -52,7 +52,10 @@ export default function DashboardPage() {
   const [denied, setDenied] = useState(false);
   useEffect(() => setDenied(new URLSearchParams(window.location.search).has("denied")), []);
 
-  const hours = Array.from({ length: 13 }, (_, i) => i + 9).map((h) => {
+  const dataHours = data?.byHour.map((x) => Number(x.hour)) ?? [];
+  const h0 = Math.min(9, ...dataHours);
+  const h1 = Math.max(21, ...dataHours);
+  const hours = Array.from({ length: h1 - h0 + 1 }, (_, i) => i + h0).map((h) => {
     const r = data?.byHour.find((x) => Number(x.hour) === h);
     const total = Number(r?.total ?? 0);
     return { label: `${h}h`, value: total, display: formatMoney(total), hint: `${h}:00 – ${h}:59 · ${r?.n ?? 0} ventas` };
@@ -67,7 +70,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2">
             <label className="sr-only" htmlFor="dash-date">Fecha</label>
             <Input id="dash-date" type="date" value={date || data?.today || ""} max={data?.today} onChange={(e) => setDate(e.target.value)} className="h-10 w-44 py-0" />
-            <Link href="/app/pos" className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 font-brand text-white shadow-soft hover:brightness-110">
+            <Link href="/app/pos" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 font-brand text-white shadow-soft hover:brightness-110">
               <Icon name="plus" className="size-4" /> Nueva venta
             </Link>
           </div>

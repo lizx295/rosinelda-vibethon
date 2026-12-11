@@ -384,6 +384,8 @@ async function main() {
   const tops = ["top-chantilly", "top-chocolate", "top-queso", "top-fresas", "top-barquillo"];
   let count = 0;
   let rejected = 0;
+  const local = new Date(Date.now() - 5 * 3600 * 1000);
+  const elapsedToday = Math.max(1, local.getUTCHours() * 60 + local.getUTCMinutes());
   for (let day = 6; day >= 0; day--) {
     const n = day === 0 ? 9 : 7 + Math.floor(rand() * 6);
     for (let k = 0; k < n; k++) {
@@ -421,9 +423,11 @@ async function main() {
         user,
       );
       // Fecha retroactiva (hora local 10:00–20:59, guardada en UTC)
-      const hour = 10 + Math.floor(rand() * 11);
-      const min = Math.floor(rand() * 60);
-      const when = `datetime(date('now', '-5 hours', '-${day} days'), '+${hour + 5} hours', '+${min} minutes')`;
+      // Días anteriores: entre 10:00 y 20:59 hora local. Hoy: repartidas entre las 00:00 y la hora actual.
+      const when =
+        day === 0
+          ? `datetime('now', '-${Math.floor(rand() * elapsedToday)} minutes')`
+          : `datetime(date('now', '-5 hours', '-${day} days'), '+${10 + Math.floor(rand() * 11) + 5} hours', '+${Math.floor(rand() * 60)} minutes')`;
       const today = day === 0;
       const kitchen = today ? (k >= n - 2 ? "en_preparacion" : k >= n - 3 ? "listo" : "entregado") : "entregado";
       await c.execute({ sql: `UPDATE sales SET created_at = ${when}, paid_at = ${when}, kitchen_status = ? WHERE id = ?`, args: [kitchen, sale.saleId] });
@@ -433,9 +437,6 @@ async function main() {
       count++;
     }
   }
-  // Las ventas de hoy no pueden quedar "en el futuro": se ajustan a la hora actual como máximo
-  await c.execute("UPDATE sales SET paid_at = MIN(paid_at, datetime('now')), created_at = MIN(created_at, datetime('now'))");
-  for (const t of ["payments", "invoices", "inventory_movements"]) await c.execute(`UPDATE ${t} SET created_at = MIN(created_at, datetime('now'))`);
   console.log(`✓ Ventas de demostración: ${count} (con ${rejected} intentos de tarjeta rechazados)`);
 
   // Una factura anulada para demostrar la devolución de stock
