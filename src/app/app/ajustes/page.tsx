@@ -12,9 +12,13 @@ const FIELDS: [string, string, "input" | "textarea"][] = [
   ["store_phone", "Teléfono", "input"],
   ["store_whatsapp", "WhatsApp", "input"],
   ["store_email", "Correo", "input"],
-  ["store_hours", "Horario", "input"],
+  ["store_hours", "Horario (texto visible)", "input"],
+  ["store_open", "Abre (HH:MM, para Google)", "input"],
+  ["store_close", "Cierra (HH:MM, para Google)", "input"],
+  ["store_lat", "Latitud del local (mapa)", "input"],
+  ["store_lng", "Longitud del local (mapa)", "input"],
   ["store_instagram", "Instagram", "input"],
-  ["store_facebook", "Facebook", "input"],
+  ["store_facebook", "Facebook (usuario de la página)", "input"],
   ["about_text", "Texto «Nuestra historia» del sitio", "textarea"],
 ];
 

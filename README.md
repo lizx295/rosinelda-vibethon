@@ -46,7 +46,7 @@ Todo funciona contra la base de datos en **Turso**. No hay datos escritos en el 
 | 7 | Acceso por rol | `/login` | Sesión con JWT en cookie `httpOnly`. El cajero no puede editar catálogo, precios ni inventario: lo bloquean la interfaz, el `proxy` y cada ruta de la API (responde 403). |
 | 8 | Sitio promocional | `/` | Presentación, catálogo, promociones, «helado del día» y contacto. Lee la base en cada visita: un producto o promoción modificados en el panel aparecen de inmediato. |
 
-**Ideas opcionales implementadas**: constructor de helado paso a paso con precio en vivo, punto de venta táctil para tablet, esqueletos de carga y mensajes de error claros, «helado del día» calculado con los sabores más vendidos, factura imprimible con QR de demostración, pantalla de cocina (en preparación, listo, entregado), sugerencia de reposición, programa de puntos (10 compras = helado gratis) y gráficos de ventas por hora y por sabor.
+**Ideas opcionales implementadas**: SEO local (metadatos, Open Graph, `robots.txt`, `sitemap.xml` y datos estructurados `IceCreamShop` de schema.org con dirección, coordenadas y horario), mapa de Google Maps con «Cómo llegar», videos de producto que se reproducen solos al deslizar en el celular, constructor de helado paso a paso con precio en vivo, punto de venta táctil para tablet, esqueletos de carga y mensajes de error claros, «helado del día» calculado con los sabores más vendidos, factura imprimible con QR de demostración, pantalla de cocina (en preparación, listo, entregado), sugerencia de reposición, programa de puntos (10 compras = helado gratis) y gráficos de ventas por hora y por sabor.
 
 ---
 
@@ -278,4 +278,4 @@ El proyecto se desarrolló con **Claude Code** (modelo Claude Opus 5.5 de Anthro
 - **Multimedia**: optimización con `ffmpeg` de ~1,2 GB de fotos y videos a ~15 MB para la web.
 - **Verificación**: consultas de consistencia (stock = suma del kardex; cada venta pagada con exactamente un pago aprobado y una factura), pruebas del flujo completo contra la API y la interfaz con un navegador automatizado, y capturas en escritorio, celular y modo oscuro.
 
-Todos los datos del local (precios, dirección, teléfonos, RUC, clientes) son **ficticios**, creados para la demostración. Las fotografías y videos de producto son material de Rosinelda entregado para el reto.
+La dirección, el horario, los teléfonos, la ubicación del mapa y la página de Facebook son **datos públicos del local**, tomados de Visit Ibarra, Tripadvisor y Facebook en diciembre de 2026. Precios, productos, inventario, RUC, razón social y clientes son **ficticios**, creados para la demostración. Las fotografías y videos de producto son material de Rosinelda entregado para el reto.

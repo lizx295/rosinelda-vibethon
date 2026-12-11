@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
 import { Logo } from "@/components/Logo";
 
-export const metadata: Metadata = { title: "Iniciar sesión" };
+export const metadata: Metadata = { title: "Iniciar sesión", robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (

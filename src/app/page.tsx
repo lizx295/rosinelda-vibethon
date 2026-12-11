@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { siteUrl } from "@/lib/site";
 import { activePromotions, flavorOfTheDay, listProducts, publicSettings } from "@/lib/queries";
 import { formatMoney, percentOf } from "@/lib/money";
 import { Logo, Swirl } from "@/components/Logo";
@@ -13,7 +14,7 @@ import { Catalog } from "@/components/site/Catalog";
 function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto mt-3 flex max-w-6xl items-center gap-3 rounded-full border border-white/20 bg-[#2b1609]/55 px-4 py-2 text-crema shadow-lg backdrop-blur-md md:px-5">
+      <div className="mx-auto mt-3 flex max-w-6xl items-center gap-3 rounded-full border border-white/20 bg-[#2b1609]/75 px-4 py-2 text-crema shadow-lg backdrop-blur-md md:px-5">
         <a href="#inicio" className="h-11" aria-label="Rosinelda, inicio">
           <Logo className="h-11 text-[16px]" light />
         </a>
@@ -23,7 +24,7 @@ function Nav() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-2">
-          <ThemeToggle className="border-white/25 bg-white/10 text-crema hover:bg-white/20" />
+          <ThemeToggle className="border-white/70 !bg-crema !text-cafe shadow-md ring-2 ring-black/10 hover:!bg-white" />
         </div>
       </div>
     </header>
@@ -40,6 +41,59 @@ function SectionTitle({ eyebrow, title, children }: { eyebrow: string; title: st
   );
 }
 
+/* ------------------------------------------------------------ mapa y SEO */
+
+type Settings = Record<string, string>;
+const coords = (s: Settings) => (s.store_lat && s.store_lng ? `${s.store_lat},${s.store_lng}` : "");
+const placeQuery = (s: Settings) => `${s.store_name ?? "Rosinelda"}, ${s.store_address ?? "Ibarra, Ecuador"}`;
+function mapsEmbed(s: Settings) {
+  const q = coords(s) || placeQuery(s);
+  return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=17&hl=es&output=embed`;
+}
+function mapsDir(s: Settings) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(coords(s) || placeQuery(s))}`;
+}
+function mapsPlace(s: Settings) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coords(s) || placeQuery(s))}`;
+}
+
+/** Datos estructurados (schema.org) para que Google muestre la ficha del local. */
+function LocalBusinessJsonLd({ s, url }: { s: Settings; url: string }) {
+  const phone = (s.store_phone ?? "").replace(/\D/g, "").replace(/^0/, "");
+  const data = {
+    "@context": "https://schema.org",
+    "@type": ["IceCreamShop", "CafeOrCoffeeShop"],
+    "@id": `${url}/#local`,
+    name: s.store_name ?? "Heladería Rosinelda",
+    alternateName: "Rosinelda",
+    slogan: s.store_tagline,
+    description: s.about_text,
+    url,
+    image: [`${url}/media/fotos/copa-rosinelda.jpg`, `${url}/media/fotos/banana-split.jpg`],
+    logo: `${url}/icon.svg`,
+    telephone: phone ? `+593${phone}` : undefined,
+    priceRange: "$",
+    servesCuisine: ["Helados", "Postres", "Café", "Jugos naturales", "Comida ecuatoriana"],
+    foundingDate: s.store_since,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Bartolomé García 345 y Av. Teodoro Gómez de la Torre",
+      addressLocality: s.store_city ?? "Ibarra",
+      addressRegion: s.store_region ?? "Imbabura",
+      postalCode: s.store_postal,
+      addressCountry: "EC",
+    },
+    geo: s.store_lat ? { "@type": "GeoCoordinates", latitude: Number(s.store_lat), longitude: Number(s.store_lng) } : undefined,
+    hasMap: mapsPlace(s),
+    openingHoursSpecification: s.store_open
+      ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: s.store_open, closes: s.store_close }]
+      : undefined,
+    hasMenu: `${url}/#catalogo`,
+    sameAs: [s.store_facebook && `https://www.facebook.com/${s.store_facebook.replace(/^@/, "")}/`].filter(Boolean),
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
 /* ------------------------------------------------------------ datos en vivo */
 
 async function LiveSections() {
@@ -48,18 +102,25 @@ async function LiveSections() {
   const publicProducts = products.map(({ available, ...p }) => ({ ...p, sold_out: available !== null && available < 1 }));
   const wa = (s.store_whatsapp ?? "").replace(/\D/g, "");
 
+  const telHref = (v?: string) => {
+    const d = (v ?? "").replace(/\D/g, "");
+    return d ? `tel:+593${d.replace(/^(593|0)/, "")}` : undefined;
+  };
+  const fb = (s.store_facebook ?? "").replace(/^@/, "");
+  const ig = (s.store_instagram ?? "").replace(/^@/, "");
   const contact: { icon: IconName; label: string; value: string; href?: string }[] = [
-    { icon: "pin", label: "Dirección", value: s.store_address },
+    { icon: "pin", label: "Dirección", value: s.store_address, href: mapsDir(s) },
     { icon: "clock", label: "Horario", value: s.store_hours },
-    { icon: "phone", label: "Teléfono", value: s.store_phone, href: `tel:${(s.store_phone ?? "").replace(/[^\d+]/g, "")}` },
-    { icon: "whatsapp", label: "WhatsApp", value: s.store_whatsapp, href: `https://wa.me/${wa}` },
+    { icon: "phone", label: "Teléfono", value: s.store_phone, href: telHref(s.store_phone) },
+    { icon: "whatsapp", label: "WhatsApp", value: s.store_whatsapp, href: wa ? `https://wa.me/${wa}` : undefined },
     { icon: "mail", label: "Correo", value: s.store_email, href: `mailto:${s.store_email}` },
-    { icon: "instagram", label: "Instagram", value: s.store_instagram },
-    { icon: "facebook", label: "Facebook", value: s.store_facebook },
+    { icon: "instagram", label: "Instagram", value: ig && `@${ig}`, href: ig ? `https://www.instagram.com/${ig}/` : undefined },
+    { icon: "facebook", label: "Facebook", value: fb && `facebook.com/${fb}`, href: fb ? `https://www.facebook.com/${fb}/` : undefined },
   ];
 
   return (
     <>
+      <LocalBusinessJsonLd s={s} url={siteUrl()} />
       {/* Helado del día */}
       {flavor && (
         <section className="mx-auto -mt-6 max-w-6xl px-5">
@@ -109,7 +170,7 @@ async function LiveSections() {
       {/* Catálogo */}
       <section id="catalogo" className="scroll-mt-24 bg-surface-2/60 py-24">
         <div className="mx-auto max-w-6xl px-5">
-          <SectionTitle eyebrow="Nuestro menú" title="Copas, sabores, café y antojos">Precios en dólares, sin IVA. Pasa el cursor sobre un producto para verlo en video.</SectionTitle>
+          <SectionTitle eyebrow="Nuestro menú" title="Copas, sabores, café y antojos">Precios en dólares, sin IVA. Pasa el cursor sobre un producto (o desliza en tu celular) para verlo en video.</SectionTitle>
           <Catalog products={publicProducts} />
         </div>
       </section>
@@ -155,32 +216,28 @@ async function LiveSections() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-xs opacity-60">Datos de contacto de demostración para la VibeThon 2026.</p>
+            <p className="mt-6 text-xs opacity-60">Información pública del local. Precios, productos e inventario del sistema son de demostración.</p>
           </div>
-          {/* Mapa ilustrado en SVG (sin servicios externos) */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-[#3b2214] p-4">
-            <svg viewBox="0 0 400 320" className="w-full" role="img" aria-label="Mapa ilustrativo del centro de Ibarra con la ubicación de Rosinelda">
-              <rect width="400" height="320" fill="#3b2214" />
-              <g stroke="#5c3a26" strokeWidth="14" strokeLinecap="round">
-                <path d="M-10 70 H410 M-10 160 H410 M-10 250 H410 M70 -10 V330 M190 -10 V330 M310 -10 V330" />
-              </g>
-              <g stroke="#7a5038" strokeWidth="2" strokeDasharray="8 8"><path d="M-10 160 H410 M190 -10 V330" /></g>
-              <rect x="210" y="84" width="84" height="60" rx="10" fill="#2f8a4c" opacity=".55" />
-              <text x="252" y="118" textAnchor="middle" fill="#fff6ec" fontSize="11" opacity=".8">Parque</text>
-              <g fill="#fff6ec" fontSize="11" opacity=".75">
-                <text x="20" y="152">Calle Bolívar</text>
-                <text x="198" y="300" transform="rotate(-90 198 300)">Pedro Moncayo</text>
-                <text x="320" y="62">Av. Teodoro Gómez</text>
-              </g>
-              <g transform="translate(190 160)">
-                <circle r="34" fill="#E81F76" opacity=".2"><animate attributeName="r" values="18;40;18" dur="2.4s" repeatCount="indefinite" /><animate attributeName="opacity" values=".35;0;.35" dur="2.4s" repeatCount="indefinite" /></circle>
-                <path d="M0 0 C-16 -18 -16 -40 0 -44 C16 -40 16 -18 0 0Z" fill="#E81F76" stroke="#fff6ec" strokeWidth="2" transform="translate(0 -2)" />
-                <circle cy="-30" r="6" fill="#fff6ec" />
-              </g>
-              <rect x="206" y="170" width="140" height="44" rx="12" fill="#fff6ec" />
-              <text x="276" y="190" textAnchor="middle" fontSize="13" fontWeight="700" fill="#5c3317">Rosinelda</text>
-              <text x="276" y="205" textAnchor="middle" fontSize="10" fill="#7a5b47">heladería · cafetería</text>
-            </svg>
+          {/* Mapa de Google Maps (sin clave de API) con acceso directo a "Cómo llegar" */}
+          <div className="flex flex-col gap-4">
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#3b2214] shadow-2xl">
+              <iframe
+                title={`Mapa de Google con la ubicación de ${s.store_name ?? "Rosinelda"} en ${s.store_city ?? "Ibarra"}`}
+                src={mapsEmbed(s)}
+                className="block aspect-[4/3] w-full md:aspect-auto md:h-[420px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a href={mapsDir(s)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-rosa px-6 font-brand text-white transition hover:brightness-110">
+                <Icon name="pin" className="size-5" /> Cómo llegar
+              </a>
+              <a href={mapsPlace(s)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 px-6 font-brand transition hover:bg-white/10">
+                Abrir en Google Maps
+              </a>
+            </div>
           </div>
         </div>
       </section>
