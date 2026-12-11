@@ -289,6 +289,11 @@ const SETTINGS: Record<string, string> = {
 /* ---------------------------------------------------------------- ejecución */
 
 async function main() {
+  // Protección: la carga borra y recrea todas las tablas. Contra Turso solo con el comando explícito.
+  if (process.env.TURSO_DATABASE_URL && !process.argv.includes("--confirmar-produccion")) {
+    console.error("✗ Esto borraría la base de PRODUCCIÓN en Turso. Si de verdad quieres hacerlo, usa: npm run db:seed:prod");
+    process.exit(1);
+  }
   const c = db();
   console.log("→ Base:", process.env.TURSO_DATABASE_URL ?? "file:local.db");
   console.log("→ Imágenes:", process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob" : "carpeta /public (sin BLOB_READ_WRITE_TOKEN)");
