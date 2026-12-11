@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex h-16 items-center justify-between gap-2 px-4">
               <Link href="/app" className="h-10 overflow-hidden" aria-label="Inicio">
                 {mini ? <Swirl className="hidden h-10 lg:block" /> : null}
-                <Logo className={`h-10 text-[15px] ${mini ? "lg:hidden" : ""}`} />
+                <Logo className={`h-10 ${mini ? "lg:hidden" : ""}`} />
               </Link>
               <button onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Cerrar menú">
                 <Icon name="x" />
@@ -114,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </aside>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur md:px-6">
+            <header className="no-print glass-surface sticky top-0 z-30 flex h-16 items-center gap-3 !rounded-none !border-x-0 !border-t-0 px-4 md:px-6">
               <button onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Abrir menú">
                 <Icon name="menu" />
               </button>

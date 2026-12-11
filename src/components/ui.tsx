@@ -175,11 +175,11 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
         onClose();
       }}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`m-auto w-[calc(100%-1.5rem)] rounded-3xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm open:animate-pop ${wide ? "max-w-3xl" : "max-w-lg"}`}
+      className={`m-auto w-[calc(100%-1.5rem)] glass-surface rounded-3xl p-0 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-md [background:color-mix(in_oklab,var(--surface)_86%,transparent)] open:animate-pop ${wide ? "max-w-3xl" : "max-w-lg"}`}
     >
       {open && (
         <div className="max-h-[90dvh] overflow-y-auto">
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-4 backdrop-blur">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/70 px-5 py-4 backdrop-blur-xl">
             <h2 className="font-display text-xl font-semibold text-primary">{title}</h2>
             <button onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-surface-2" aria-label="Cerrar">
               <Icon name="x" />

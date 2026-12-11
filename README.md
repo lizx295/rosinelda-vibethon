@@ -69,7 +69,7 @@ La aplicación no consume APIs externas: todos los datos salen del backend propi
 
 - **Tipografías**: *Myriad Pro Bold* (archivo entregado por Rosinelda) para títulos de interfaz, botones y cifras; *Source Sans 3* como texto (la alternativa libre más cercana a Myriad Pro Regular); *Fraunces* para titulares decorativos y *Almendra* para la palabra «Rosinelda» del logo, en lugar de *Harrington*, que es una fuente con licencia.
 - **Colores del manual de marca**: celeste `#6BC4E8`, rosado `#E81F76`, rojo `#F32735`, amarillo `#F5CE3E`, azul `#2B5597`, más el café chocolate de los titulares.
-- **Vibe Pack (provisional)**: la paleta base está en tres variables CSS (`--vibe-1` café `#5C3317`, `--vibe-2` rosado `#E81F76`, `--vibe-3` crema `#FFF6EC`) en `src/app/globals.css`. El logo provisional en SVG está en `src/components/Logo.tsx` y en `public/logo-provisional.svg`. Cuando se revele el Vibe Pack se cambian esos dos puntos.
+- **Vibe Pack (provisional)**: la paleta base está en tres variables CSS (`--vibe-1` café `#5C3317`, `--vibe-2` rosado `#E81F76`, `--vibe-3` crema `#FFF6EC`) en `src/app/globals.css`. El logotipo es el **oficial del manual de marca**: sus trazos vectoriales se extrajeron del PDF de branding a SVG (`public/logo-rosinelda.svg`, `public/icon.svg` y `src/components/logo-paths.ts`). Cuando se revele el Vibe Pack, se cambian la paleta y, si trae uno nuevo, el logo.
 - **Micro-interacción**: modo oscuro con un sol que se transforma en luna y un círculo que revela el nuevo tema desde el botón (View Transitions API). Además: menú lateral animado y contraíble, y parallax de frutas en la portada.
 - Sin emojis: todos los íconos son SVG propios (`src/components/Icon.tsx`).
 

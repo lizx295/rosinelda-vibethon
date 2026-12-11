@@ -2,10 +2,17 @@
 import { useEffect, useRef } from "react";
 import { Icon } from "@/components/Icon";
 
+const FRUITS = [
+  // tamaños en px CSS ≤ la mitad del archivo: se ven nítidas también en pantallas retina
+  { src: "/media/artes/fruta-fresa.webp", w: 186, h: 242, r: "-12deg", d: "6s", delay: "0s", className: "left-[6%] top-[13%] w-12 sm:w-16 md:left-auto md:right-[6%] md:top-[44%] lg:w-20" },
+  { src: "/media/artes/fruta-frambuesa.webp", w: 216, h: 274, r: "10deg", d: "7s", delay: "-2s", className: "bottom-[14%] right-[26%] hidden w-14 md:block lg:w-[88px]" },
+  { src: "/media/artes/fruta-kiwi.webp", w: 235, h: 240, r: "0deg", d: "8s", delay: "-4s", className: "bottom-[26%] right-[10%] hidden w-20 md:block lg:w-24" },
+  { src: "/media/artes/fruta-cereza.webp", w: 137, h: 317, r: "8deg", d: "6.5s", delay: "-1s", className: "left-[3%] top-[20%] hidden w-12 md:block lg:w-14" },
+];
+
 /** Portada con video del local y capas de fruta en parallax (micro-interacción). */
 export function Hero() {
   const layer1 = useRef<HTMLDivElement>(null);
-  const layer2 = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,7 +23,6 @@ export function Hero() {
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
         if (layer1.current) layer1.current.style.transform = `translate3d(0, ${y * 0.35}px, 0)`;
-        if (layer2.current) layer2.current.style.transform = `translate3d(0, ${y * -0.18}px, 0) rotate(${y * 0.02}deg)`;
         if (text.current) {
           text.current.style.transform = `translate3d(0, ${y * 0.2}px, 0)`;
           text.current.style.opacity = String(Math.max(0, 1 - y / 600));
@@ -34,23 +40,27 @@ export function Hero() {
         <source src="/media/videos/hero.mp4" type="video/mp4" />
       </video>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1609] via-[#2b1609]/55 to-[#2b1609]/10" />
-      {/* Capas parallax: frutas del manual de marca */}
-      <div ref={layer1} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full opacity-90" aria-hidden>
-        <img src="/media/artes/frutas.png" alt="" className="absolute -right-10 top-10 w-[110%] max-w-none blur-[1px] md:w-full" />
-      </div>
-      <div ref={layer2} className="pointer-events-none absolute -left-10 bottom-24 -z-10 hidden md:block" aria-hidden>
-        <svg viewBox="0 0 120 120" className="size-40 opacity-90" style={{ animation: "drip 5s ease-in-out infinite" }}>
-          <circle cx="60" cy="60" r="44" fill="#F5CE3E" />
-          <circle cx="60" cy="60" r="36" fill="#FFF6EC" opacity=".6" />
-          {Array.from({ length: 8 }).map((_, i) => <path key={i} d="M60 60 L60 24" stroke="#F5CE3E" strokeWidth="3" transform={`rotate(${i * 45} 60 60)`} />)}
-        </svg>
+      {/* Capas parallax: frutas nítidas del manual de marca (archivo "FRUTAS ALTA") */}
+      <div ref={layer1} className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+        {FRUITS.map((f) => (
+          <img
+            key={f.src}
+            src={f.src}
+            alt=""
+            width={f.w}
+            height={f.h}
+            decoding="async"
+            className={`float absolute h-auto drop-shadow-[0_14px_18px_rgba(0,0,0,.45)] ${f.className}`}
+            style={{ "--r": f.r, "--d": f.d, animationDelay: f.delay } as React.CSSProperties}
+          />
+        ))}
       </div>
 
       <div ref={text} className="mx-auto w-full max-w-6xl px-5 pb-20 pt-40 md:pb-28">
-        <p className="mb-4 inline-flex animate-rise items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-brand text-sm backdrop-blur">
+        <p className="glass mb-4 inline-flex animate-rise items-center gap-2 rounded-full px-4 py-1.5 font-brand text-sm">
           <Icon name="sparkle" className="size-4 text-amarillo" /> Ibarra · Imbabura · desde 1988
         </p>
-        <h1 className="max-w-3xl animate-rise font-display text-5xl font-semibold leading-[1.02] [animation-delay:80ms] sm:text-7xl md:text-8xl">
+        <h1 className="max-w-3xl animate-rise font-display text-[clamp(2.75rem,11vw,6rem)] font-semibold leading-[1.02] [animation-delay:80ms]">
           El placer de <span className="italic text-amarillo">saborear</span>
         </h1>
         <p className="mt-5 max-w-xl animate-rise text-lg opacity-90 [animation-delay:160ms] md:text-xl">
@@ -60,7 +70,7 @@ export function Hero() {
           <a href="#catalogo" className="inline-flex h-13 items-center gap-2 rounded-full bg-rosa px-7 font-brand text-white shadow-xl transition hover:-translate-y-0.5 hover:brightness-110">
             Ver el menú <Icon name="chevronDown" className="size-5" />
           </a>
-          <a href="#contacto" className="inline-flex h-13 items-center gap-2 rounded-full border border-white/40 px-7 font-brand backdrop-blur transition hover:bg-white/10">
+          <a href="#contacto" className="glass glass-interactive inline-flex h-13 items-center gap-2 rounded-full px-7 font-brand">
             <Icon name="pin" className="size-5" /> Cómo llegar
           </a>
         </div>

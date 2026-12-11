@@ -65,7 +65,7 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-7xl">
       <PageHeader
         title={`Hola${user ? `, ${user.name.split(" ")[0]}` : ""}`}
-        subtitle={data ? (data.date === data.today ? "Así va el día en La Rosinelda." : `Resumen del ${data.date}`) : "Cargando resumen…"}
+        subtitle={data ? (data.date === data.today ? "Así va el día en Rosinelda." : `Resumen del ${data.date}`) : "Cargando resumen…"}
         actions={
           <div className="flex items-center gap-2">
             <label className="sr-only" htmlFor="dash-date">Fecha</label>

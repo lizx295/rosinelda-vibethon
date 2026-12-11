@@ -14,13 +14,13 @@ import { Catalog } from "@/components/site/Catalog";
 function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto mt-3 flex max-w-6xl items-center gap-3 rounded-full border border-white/20 bg-[#2b1609]/75 px-4 py-2 text-crema shadow-lg backdrop-blur-md md:px-5">
+      <div className="mx-3 mt-3 flex max-w-6xl items-center sm:mx-4 lg:mx-auto gap-3 glass-cafe rounded-full px-3 py-2 text-crema sm:px-4 md:px-5">
         <a href="#inicio" className="h-11" aria-label="Rosinelda, inicio">
-          <Logo className="h-11 text-[16px]" light />
+          <Logo className="h-10 sm:h-11" light />
         </a>
         <nav className="ml-auto hidden items-center gap-1 font-brand text-sm md:flex" aria-label="Secciones">
           {[["#catalogo", "Menú"], ["#promociones", "Promociones"], ["#nosotros", "Nosotros"], ["#contacto", "Contacto"]].map(([h, l]) => (
-            <a key={h} href={h} className="rounded-full px-3 py-2 transition hover:bg-white/10">{l}</a>
+            <a key={h} href={h} className="rounded-full px-3 py-2 transition hover:bg-white/15">{l}</a>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-2">
@@ -131,7 +131,7 @@ async function LiveSections() {
                 <Icon name="star" className="size-4" /> Helado del día
               </p>
               <h2 className="mt-2 font-display text-3xl font-semibold text-primary">{flavor.name.replace("Bola de ", "Helado de ")}</h2>
-              <p className="text-muted">El sabor más pedido de la semana en La Rosinelda: {Number(flavor.sold)} bolas servidas. {flavor.description}</p>
+              <p className="text-muted">El sabor más pedido de la semana en Rosinelda: {Number(flavor.sold)} bolas servidas. {flavor.description}</p>
             </div>
             <a href="#catalogo" className="inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-primary px-6 font-brand text-primary-ink md:justify-self-end">
               Ver sabores <Icon name="chevronRight" className="size-4" />
@@ -146,10 +146,11 @@ async function LiveSections() {
         {promos.length ? (
           <div className="grid gap-6 md:grid-cols-3">
             {promos.map((p, i) => (
-              <article key={p.id} className="group relative isolate flex min-h-80 animate-rise flex-col justify-end overflow-hidden rounded-[2rem] p-6 text-crema shadow-soft" style={{ animationDelay: `${i * 80}ms` }}>
+              <article key={p.id} className="group relative isolate flex min-h-96 animate-rise flex-col justify-end overflow-hidden rounded-[2rem] p-3 text-crema shadow-soft" style={{ animationDelay: `${i * 80}ms` }}>
                 <img src={p.image_url ?? "/media/artes/portada.jpg"} alt="" className="absolute inset-0 -z-20 size-full object-cover transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1609] via-[#2b1609]/60 to-transparent" />
-                {p.badge && <span className="mb-auto self-start rounded-full bg-rosa px-3 py-1 font-brand text-sm text-white">{p.badge}</span>}
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1609]/70 via-transparent to-transparent" />
+                {p.badge && <span className="absolute left-5 top-5 rounded-full bg-rosa px-3 py-1 font-brand text-sm text-white shadow-lg">{p.badge}</span>}
+                <div className="glass-cafe rounded-[1.5rem] p-5">
                 <h3 className="font-display text-2xl font-semibold">{p.title}</h3>
                 <p className="mt-1 text-sm opacity-90">{p.description}</p>
                 {p.product_name && p.price_cents !== null && (
@@ -158,7 +159,8 @@ async function LiveSections() {
                     {formatMoney(Number(p.price_cents) - percentOf(Number(p.price_cents), Number(p.discount_percent)))}
                   </p>
                 )}
-                {p.ends_on && <p className="mt-1 text-xs opacity-75">Válida hasta el {p.ends_on.split("-").reverse().join("/")}</p>}
+                {p.ends_on && <p className="mt-1 text-xs opacity-80">Válida hasta el {p.ends_on.split("-").reverse().join("/")}</p>}
+                </div>
               </article>
             ))}
           </div>
@@ -208,7 +210,7 @@ async function LiveSections() {
             <ul className="mt-8 space-y-4">
               {contact.filter((c) => c.value).map((c) => (
                 <li key={c.label} className="flex items-start gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10"><Icon name={c.icon} className="size-5 text-amarillo" /></span>
+                  <span className="glass grid size-11 shrink-0 place-items-center rounded-2xl"><Icon name={c.icon} className="size-5 text-amarillo" /></span>
                   <span>
                     <span className="block text-sm opacity-70">{c.label}</span>
                     {c.href ? <a href={c.href} className="font-brand underline-offset-4 hover:underline" target={c.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{c.value}</a> : <span className="font-brand">{c.value}</span>}
@@ -234,7 +236,7 @@ async function LiveSections() {
               <a href={mapsDir(s)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-rosa px-6 font-brand text-white transition hover:brightness-110">
                 <Icon name="pin" className="size-5" /> Cómo llegar
               </a>
-              <a href={mapsPlace(s)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 px-6 font-brand transition hover:bg-white/10">
+              <a href={mapsPlace(s)} target="_blank" rel="noreferrer" className="glass glass-interactive inline-flex h-12 items-center gap-2 rounded-full px-6 font-brand">
                 Abrir en Google Maps
               </a>
             </div>
@@ -265,7 +267,7 @@ export default function HomePage() {
       </Suspense>
       <footer className="border-t border-line bg-bg py-10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm text-muted">
-          <Logo className="h-12 text-[16px]" />
+          <Logo className="h-12" />
           <p>Proyecto de demostración · VibeThon 2026 · IEEE Computer Society UTN SBC</p>
         </div>
       </footer>

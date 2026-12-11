@@ -67,7 +67,7 @@ function Card({ p, i }: { p: PublicProduct; i: number }) {
             type="button"
             onClick={() => (playing ? stop(false) : play())}
             aria-label={playing ? `Pausar video de ${p.name}` : `Ver video de ${p.name}`}
-            className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full bg-black/45 text-white backdrop-blur transition active:scale-90"
+            className="glass glass-interactive absolute bottom-3 right-3 grid size-11 place-items-center rounded-full text-white"
           >
             <Icon name={playing ? "pause" : "play"} className="size-4" />
           </button>
@@ -103,7 +103,7 @@ export function Catalog({ products }: { products: PublicProduct[] }) {
             role="tab"
             aria-selected={cat === slug}
             onClick={() => setCat(slug)}
-            className={`h-11 shrink-0 rounded-full px-5 font-brand transition ${cat === slug ? "bg-primary text-primary-ink shadow-soft" : "border border-line bg-surface text-muted hover:text-ink"}`}
+            className={`h-11 shrink-0 rounded-full px-5 font-brand transition ${cat === slug ? "bg-primary text-primary-ink shadow-soft" : "glass-surface text-muted hover:text-ink"}`}
           >
             {name}
           </button>
