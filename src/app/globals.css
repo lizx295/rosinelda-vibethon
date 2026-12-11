@@ -1,26 +1,152 @@
 @import "tailwindcss";
 
+/*
+ * Identidad de La Rosinelda
+ * Vibe Pack (provisional): 3 colores base → --vibe-1, --vibe-2, --vibe-3.
+ * Cuando llegue la paleta oficial basta con cambiar estas tres variables.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --vibe-1: #5c3317; /* café chocolate: títulos, botones principales */
+  --vibe-2: #e81f76; /* rosado Rosinelda: acentos, uniformes */
+  --vibe-3: #fff6ec; /* crema de vainilla: fondos */
+
+  /* Colores secundarios del manual de marca */
+  --celeste: #6bc4e8;
+  --amarillo: #f5ce3e;
+  --rojo: #f32735;
+  --azul: #2b5597;
+
+  --bg: var(--vibe-3);
+  --surface: #ffffff;
+  --surface-2: #fbeee0;
+  --ink: #2b1609;
+  --muted: #7a5b47;
+  --line: #ecd9c6;
+  --primary: var(--vibe-1);
+  --primary-ink: #ffffff;
+  --accent: var(--vibe-2);
+  --ok: #2f8a4c;
+  --warn: #b7791f;
+  --danger: #c81d2b;
+  --shadow: 0 1px 2px rgb(92 51 23 / 0.06), 0 8px 24px -12px rgb(92 51 23 / 0.25);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #1b110b;
+  --surface: #26180f;
+  --surface-2: #311f14;
+  --ink: #fbefe3;
+  --muted: #c7a990;
+  --line: #4a3020;
+  --primary: #f1c9a5;
+  --primary-ink: #2b1609;
+  --accent: #ff4d94;
+  --ok: #5fc27e;
+  --warn: #f0b65a;
+  --danger: #ff6b6b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-cafe: var(--vibe-1);
+  --color-rosa: var(--vibe-2);
+  --color-crema: var(--vibe-3);
+  --color-celeste: var(--celeste);
+  --color-amarillo: var(--amarillo);
+  --color-rojo: var(--rojo);
+  --color-azul: var(--azul);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-body), "Myriad Pro", system-ui, sans-serif;
+  --font-brand: var(--font-myriad), var(--font-body), sans-serif;
+  --font-display: var(--font-display-serif), Georgia, serif;
+  --font-logo: var(--font-logo-script), Georgia, serif;
+  --shadow-soft: var(--shadow);
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+@keyframes drip {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+@keyframes swirl {
+  from { stroke-dashoffset: 240; }
+  to { stroke-dashoffset: 0; }
 }
 
+html { background: var(--bg); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+}
+* { border-color: var(--line); }
+
+/* Transición del modo oscuro: un círculo que se expande desde el botón (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%)); }
+  to { clip-path: circle(150% at var(--tx, 50%) var(--ty, 50%)); }
+}
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: shimmer 1.3s infinite;
+}
+[data-theme="dark"] .skeleton::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent); }
+
+/* Borde ondulado tipo "chorreado de helado" como en el manual de marca */
+.drip-edge {
+  -webkit-mask: radial-gradient(18px at 50% 100%, transparent 98%, #000) 50% calc(100% - 0px) / 36px 100% repeat-x;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .no-print { display: none !important; }
+  .print-area { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; }
 }
