@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Almendra, Fraunces, Source_Sans_3 } from "next/font/google";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/site";
 
 const myriad = localFont({ src: "./fonts/MyriadPro-Bold.otf", variable: "--font-myriad", weight: "700", display: "swap" });
 const body = Source_Sans_3({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const display = Fraunces({ subsets: ["latin"], variable: "--font-display-serif", display: "swap", axes: ["SOFT", "WONK"] });
-const logo = Almendra({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-logo-script", display: "swap" });
 
 const url = siteUrl();
 const description =
@@ -51,7 +50,7 @@ const themeScript = `try{var t=localStorage.getItem('theme');if(!t)t=matchMedia(
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es-EC" suppressHydrationWarning className={`${myriad.variable} ${body.variable} ${display.variable} ${logo.variable}`}>
+    <html lang="es-EC" suppressHydrationWarning className={`${myriad.variable} ${body.variable} ${display.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

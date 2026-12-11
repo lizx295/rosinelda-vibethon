@@ -7,7 +7,7 @@ import { api, fmtDate, useApi } from "@/lib/client";
 import { bpToPercent, formatMoney, invoiceNumber } from "@/lib/money";
 import { Button, ErrorState, Field, Modal, Skeleton, Textarea, useToast } from "@/components/ui";
 import { Icon } from "@/components/Icon";
-import { Swirl } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { useIsAdmin } from "@/components/app/session";
 
 type Data = {
@@ -79,10 +79,12 @@ export default function InvoicePage() {
           </div>
         )}
         <header className="grid items-start gap-6 border-b sm:grid-cols-[1fr_auto] border-[#ecd9c6] pb-6">
-          <div className="flex items-center gap-3">
-            <Swirl className="h-16" />
-            <div>
-              <p className="font-logo text-3xl font-bold text-[#5c3317]">Rosinelda</p>
+          <div>
+            {/* La factura es "papel": el logo conserva sus colores originales también en modo oscuro */}
+            <div style={{ "--logo-ink": "#5c300d", "--logo-tag": "#71c7e2" } as React.CSSProperties}>
+              <Logo className="h-14 max-w-full sm:h-16" />
+            </div>
+            <div className="mt-3">
               <p className="text-sm">{store.store_legal_name}</p>
               <p className="text-sm">RUC {store.store_ruc}</p>
               <p className="max-w-xs text-xs text-[#7a5b47]">{store.store_address}</p>

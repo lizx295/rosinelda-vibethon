@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Identidad de Rosinelda
- * Vibe Pack (provisional): 3 colores base → --vibe-1, --vibe-2, --vibe-3.
- * Cuando llegue la paleta oficial basta con cambiar estas tres variables.
+ * Identidad de Rosinelda · Vibe Pack (carpeta oficial "Rosinelda": manual de marca y artes)
+ * Paleta base de 3 colores → --vibe-1, --vibe-2, --vibe-3:
+ *   café del logotipo, rosado de la portada y del manual, y crema del fondo de los artes.
+ * Todo el diseño (claro y oscuro) se deriva de estas tres variables.
  */
 :root {
   --logo-ink: #5c300d;
   --logo-tag: #71c7e2;
-  --vibe-1: #5c3317; /* café chocolate: títulos, botones principales */
-  --vibe-2: #e81f76; /* rosado Rosinelda: acentos, uniformes */
-  --vibe-3: #fff6ec; /* crema de vainilla: fondos */
+  --vibe-1: #5c300d; /* café del logotipo "Rosinelda": títulos, botones principales */
+  --vibe-2: #e81f76; /* rosado del manual y la portada: acentos, llamadas a la acción */
+  --vibe-3: #fff6ec; /* crema de vainilla de los artes: fondos */
 
-  /* Colores secundarios del manual de marca */
+  /* Colores secundarios del manual de marca (detalles, nunca base) */
   --celeste: #6bc4e8;
   --amarillo: #f5ce3e;
   --rojo: #f32735;
@@ -76,7 +77,6 @@
   --font-sans: var(--font-body), "Myriad Pro", system-ui, sans-serif;
   --font-brand: var(--font-myriad), var(--font-body), sans-serif;
   --font-display: var(--font-display-serif), Georgia, serif;
-  --font-logo: var(--font-logo-script), Georgia, serif;
   --shadow-soft: var(--shadow);
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;

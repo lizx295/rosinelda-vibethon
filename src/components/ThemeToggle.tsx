@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Micro-interacción del Vibe Pack (provisional): modo oscuro con
+ * Micro-interacción del Vibe Pack: modo oscuro con
  * un sol que se transforma en luna y un círculo que revela el nuevo tema
  * desde la posición del botón (View Transitions API, con respaldo sin animación).
  */
