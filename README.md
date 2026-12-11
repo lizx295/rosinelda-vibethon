@@ -1,15 +1,19 @@
-# La Rosinelda · Gestión y sitio promocional
+# Rosinelda · Gestión y sitio promocional
 
 **VibeThon 2026 · Reto Rosinelda** · IEEE Computer Society UTN SBC
 
-Aplicación web única, responsiva para celular y computador, para **La Rosinelda**, heladería, frutería y cafetería de Ibarra (Imbabura) desde 1988. Cumple dos funciones:
+Aplicación web única, responsiva para celular y computador, para **Rosinelda**, heladería, frutería y cafetería de Ibarra (Imbabura) desde 1988. Cumple dos funciones:
 
 - **Gestión** (`/app`): vender, cobrar, facturar y controlar el inventario, con dos roles.
 - **Promoción** (`/`): sitio público sin inicio de sesión con el local, el menú, las promociones y el contacto.
 
 Todo funciona contra la base de datos en **Turso**. No hay datos escritos en el código ni pantallas simuladas: cada venta, pago, factura y movimiento de stock se guarda y se refleja en el resto de la aplicación.
 
-> URL de producción: _(se completa al desplegar en Vercel)_
+> **Producción:** https://rosinelda-heladeria.vercel.app
+> **Gestión:** https://rosinelda-heladeria.vercel.app/login
+> **Repositorio:** https://github.com/lizx295/rosinelda-vibethon
+>
+> Cada commit en `main` se publica solo en Vercel (repositorio conectado).
 
 ---
 

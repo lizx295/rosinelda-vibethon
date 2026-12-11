@@ -35,17 +35,34 @@ export async function run(sql: string, args: InValue[] = [], ex: Exec = db()) {
  * Ejecuta fn dentro de una transacción de escritura: todo se confirma o nada.
  * Si fn lanza un error se hace rollback y el error se propaga.
  */
-export async function tx<T>(fn: (t: Transaction) => Promise<T>): Promise<T> {
-  const t = await db().transaction("write");
-  try {
-    const result = await fn(t);
-    await t.commit();
-    return result;
-  } catch (err) {
-    await t.rollback().catch(() => {});
-    throw err;
-  } finally {
-    t.close();
+/** Errores en los que Turso garantiza que la transacción NO se aplicó (es seguro reintentar). */
+function isRetryable(err: unknown) {
+  const e = err as { code?: string; message?: string; cause?: { message?: string } };
+  const msg = `${e?.message ?? ""} ${e?.cause?.message ?? ""}`;
+  return e?.code === "SQLITE_BUSY" || /rolled back|database is locked|stream (was )?(idle|expired)/i.test(msg);
+}
+
+/**
+ * Ejecuta `fn` en una transacción de escritura: todo o nada.
+ * Si Turso la cancela por bloqueo o inactividad (no se aplicó nada), se reintenta hasta 3 veces.
+ */
+export async function tx<T>(fn: (t: Transaction) => Promise<T>, attempts = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    const t = await db().transaction("write");
+    try {
+      const result = await fn(t);
+      await t.commit();
+      return result;
+    } catch (err) {
+      await t.rollback().catch(() => {});
+      if (i < attempts && isRetryable(err)) {
+        await new Promise((r) => setTimeout(r, 150 * i));
+        continue;
+      }
+      throw err;
+    } finally {
+      t.close();
+    }
   }
 }
 
