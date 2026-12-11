@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
 import { Logo } from "@/components/Logo";
+import { Photo } from "@/components/Photo";
 
 export const metadata: Metadata = { title: "Iniciar sesión", robots: { index: false, follow: false } };
 
@@ -10,7 +11,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
       <section className="relative hidden overflow-hidden lg:block">
-        <img src="/media/fotos/copa-rosinelda.jpg" alt="Copa Rosinelda" className="absolute inset-0 size-full object-cover" />
+        <Photo src="/media/fotos/copa-rosinelda.jpg" alt="Copa Rosinelda" fill priority sizes="50vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-cafe/60 via-transparent to-transparent" />
         <div className="glass-cafe absolute inset-x-10 bottom-10 rounded-[2rem] p-8 text-crema">
           <p className="font-display text-5xl font-semibold leading-tight">El placer de saborear</p>

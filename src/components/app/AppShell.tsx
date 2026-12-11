@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, useApi } from "@/lib/client";
+import { api, useApi, clearApiCache } from "@/lib/client";
 import type { Session } from "@/lib/session";
 import { Icon, type IconName } from "@/components/Icon";
 import { Logo, Swirl } from "@/components/Logo";
@@ -39,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   async function logout() {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+    clearApiCache();
     window.location.href = "/login";
   }
 

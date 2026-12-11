@@ -6,6 +6,7 @@ import type { Product } from "@/lib/queries";
 import { Button, ErrorState, Input, Modal, Select, Skeleton, useToast } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { PaymentDialog } from "@/components/app/PaymentDialog";
+import { Photo } from "@/components/Photo";
 
 type Line = { key: string; productId: number; quantity: number; group?: string };
 type Customer = { id: number; id_type: string; id_number: string; name: string; email: string | null; address: string | null; phone: string | null; points: number };
@@ -204,7 +205,7 @@ export default function PosPage() {
                   const p = byId.get(l.productId)!;
                   return (
                     <li key={l.key} className="flex animate-rise items-center gap-3 py-2.5">
-                      <img src={p.image_url ?? ""} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+                      <Photo src={p.image_url} size={44} className="size-11 shrink-0 rounded-lg object-cover" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-brand text-sm">{p.name}</p>
                         <p className="tabular text-xs text-muted">
@@ -358,7 +359,7 @@ export default function PosPage() {
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-soft transition active:scale-[.97] disabled:opacity-50 enabled:hover:-translate-y-0.5 enabled:hover:border-accent/50"
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-2">
-                      <img src={p.image_url ?? ""} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-enabled:group-hover:scale-105" />
+                      <Photo src={p.image_url} fill sizes="(min-width: 1536px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" className="object-cover transition duration-500 group-enabled:group-hover:scale-105" />
                       {p.promo_percent > 0 && <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-0.5 font-brand text-xs text-white">−{p.promo_percent} %</span>}
                       {n > 0 && <span className="absolute right-2 top-2 grid size-7 animate-pop place-items-center rounded-full bg-primary font-brand text-sm text-primary-ink">{n}</span>}
                       {out && <span className="absolute inset-x-0 bottom-0 bg-danger/90 py-1 text-center font-brand text-xs text-white">Sin stock</span>}
@@ -518,7 +519,7 @@ function Builder({
         state === "on" ? "border-accent bg-accent/5" : "border-line hover:border-accent/40 hover:bg-surface-2"
       }`}
     >
-      <img src={p.image_url ?? ""} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
+      <Photo src={p.image_url} size={56} className="size-14 shrink-0 rounded-xl object-cover" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-brand text-sm">{short(p.name)}</span>
         <span className="tabular text-xs text-muted">{formatMoney(p.price_cents)}</span>

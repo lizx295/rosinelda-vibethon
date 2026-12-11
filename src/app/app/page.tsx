@@ -7,6 +7,7 @@ import { Badge, Card, ErrorState, Input, PageHeader, Skeleton } from "@/componen
 import { Icon, type IconName } from "@/components/Icon";
 import { BarList, ColumnChart } from "@/components/app/Charts";
 import { useSession } from "@/components/app/session";
+import { Photo } from "@/components/Photo";
 
 type Dash = {
   date: string;
@@ -153,7 +154,7 @@ export default function DashboardPage() {
               <p className="mb-4 text-sm text-muted">Bolas vendidas en los últimos 7 días</p>
               {data.flavor && (
                 <div className="mb-4 flex items-center gap-3 rounded-xl bg-accent/10 p-3">
-                  <img src={data.flavor.image_url} alt="" className="size-12 rounded-lg object-cover" />
+                  <Photo src={data.flavor.image_url} size={48} className="size-12 rounded-lg object-cover" />
                   <div>
                     <Badge tone="accent"><Icon name="star" className="size-3" /> Helado del día</Badge>
                     <p className="mt-1 font-brand">{data.flavor.name}</p>

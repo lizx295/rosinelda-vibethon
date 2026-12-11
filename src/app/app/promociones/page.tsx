@@ -5,6 +5,7 @@ import { formatMoney, percentOf } from "@/lib/money";
 import type { Product } from "@/lib/queries";
 import { Badge, Button, Card, Empty, ErrorState, Field, Input, Modal, PageHeader, Select, Skeleton, Textarea, Toggle, useToast } from "@/components/ui";
 import { ImageInput } from "@/components/app/ImageInput";
+import { Photo } from "@/components/Photo";
 
 type Promo = { id: number; title: string; description: string; badge: string | null; product_id: number | null; product_name: string | null; price_cents: number | null; discount_percent: number; image_url: string | null; starts_on: string | null; ends_on: string | null; active: number };
 
@@ -42,7 +43,7 @@ export default function PromotionsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {data.promotions.map((p) => (
             <Card key={p.id} className={`flex overflow-hidden ${p.active ? "" : "opacity-60"}`}>
-              <img src={p.image_url ?? "/media/artes/portada.jpg"} alt="" className="w-32 shrink-0 object-cover sm:w-40" />
+              <div className="relative w-32 shrink-0 sm:w-40"><Photo src={p.image_url ?? "/media/artes/portada.jpg"} fill sizes="160px" className="object-cover" /></div>
               <div className="flex-1 p-4">
                 <div className="flex flex-wrap gap-1.5">
                   {p.badge && <Badge tone="accent">{p.badge}</Badge>}
