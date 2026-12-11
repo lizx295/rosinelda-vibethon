@@ -43,8 +43,8 @@ const CHECKS: Check[] = [
   },
   {
     name: "Numeración de facturas consecutiva y sin huecos",
-    sql: `SELECT MIN(number) AS desde, MAX(number) AS hasta, COUNT(*) AS cantidad FROM invoices
-          HAVING COUNT(*) > 0 AND (MAX(number) - MIN(number) + 1 <> COUNT(*) OR MIN(number) <> 1)`,
+    sql: `SELECT * FROM (SELECT MIN(number) AS desde, MAX(number) AS hasta, COUNT(*) AS cantidad FROM invoices)
+          WHERE cantidad > 0 AND (hasta - desde + 1 <> cantidad OR desde <> 1)`,
   },
   {
     name: "Total de la factura = total de su venta",
