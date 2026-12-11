@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
-    "media": "./scripts/media.sh"
+    "media": "./scripts/media.sh",
+    "db:check": "tsx --env-file-if-exists=.env.local scripts/check-db.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

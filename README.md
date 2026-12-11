@@ -210,6 +210,7 @@ Requisitos: Node 20 o superior.
 npm install
 cp .env.example .env.local     # completa las variables (ver abajo)
 npm run db:seed                # crea el esquema y carga los datos de demostración
+npm run db:check               # verifica la integridad: stock = kardex, 1 pago y 1 factura por venta, totales, numeración
 npm run dev                    # http://localhost:3000
 ```
 
