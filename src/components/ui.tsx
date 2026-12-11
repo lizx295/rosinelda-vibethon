@@ -152,10 +152,28 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
+  // Al desmontar, cierra el diálogo para que nunca deje la pantalla bloqueada
+  // (sin avisar a onClose: ese cierre no lo pidió la persona usuaria)
+  const silent = useRef(false);
+  useEffect(() => {
+    const d = ref.current;
+    return () => {
+      if (d?.open) {
+        silent.current = true;
+        d.close();
+      }
+    };
+  }, []);
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        if (silent.current) {
+          silent.current = false;
+          return;
+        }
+        onClose();
+      }}
       onClick={(e) => e.target === ref.current && onClose()}
       className={`m-auto w-[calc(100%-1.5rem)] rounded-3xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm open:animate-pop ${wide ? "max-w-3xl" : "max-w-lg"}`}
     >

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { activePromotions, flavorOfTheDay, listProducts, publicSettings } from "@/lib/queries";
@@ -25,9 +24,6 @@ function Nav() {
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-2">
           <ThemeToggle className="border-white/25 bg-white/10 text-crema hover:bg-white/20" />
-          <Link href="/login" className="hidden h-10 items-center gap-1.5 rounded-full bg-rosa px-4 font-brand text-sm text-white hover:brightness-110 sm:inline-flex">
-            <Icon name="lock" className="size-4" /> Gestión
-          </Link>
         </div>
       </div>
     </header>
@@ -214,7 +210,6 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm text-muted">
           <Logo className="h-12 text-[16px]" />
           <p>Proyecto de demostración · VibeThon 2026 · IEEE Computer Society UTN SBC</p>
-          <Link href="/login" className="font-brand text-accent hover:underline">Acceso para el personal</Link>
         </div>
       </footer>
     </div>

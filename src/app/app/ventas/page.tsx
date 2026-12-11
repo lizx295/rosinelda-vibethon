@@ -74,7 +74,7 @@ export default function SalesPage() {
                   <th className="px-4 py-3 font-brand font-normal">Fecha</th>
                   <th className="px-4 py-3 font-brand font-normal">Cliente</th>
                   <th className="hidden px-4 py-3 font-brand font-normal md:table-cell">Cajero</th>
-                  <th className="px-4 py-3 font-brand font-normal">Pago</th>
+                  <th className="hidden px-4 py-3 font-brand font-normal sm:table-cell">Pago</th>
                   <th className="px-4 py-3 font-brand font-normal">Estado</th>
                   <th className="px-4 py-3 text-right font-brand font-normal">Total</th>
                 </tr>
@@ -83,10 +83,10 @@ export default function SalesPage() {
                 {data.sales.map((s) => (
                   <tr key={s.id} onClick={() => setOpenId(s.id)} className="cursor-pointer hover:bg-surface-2/60">
                     <td className="tabular px-4 py-3 font-brand">{s.id}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{fmtDate(s.paid_at ?? s.created_at)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted sm:text-sm">{fmtDate(s.paid_at ?? s.created_at)}</td>
                     <td className="max-w-48 truncate px-4 py-3">{s.customer}</td>
                     <td className="hidden px-4 py-3 text-muted md:table-cell">{s.cashier}</td>
-                    <td className="px-4 py-3 capitalize">{s.method ?? <span className="text-muted">{s.attempts ? `${s.attempts} intento(s)` : "—"}</span>}</td>
+                    <td className="hidden px-4 py-3 capitalize sm:table-cell">{s.method ?? <span className="text-muted">{s.attempts ? `${s.attempts} intento(s)` : "—"}</span>}</td>
                     <td className="px-4 py-3"><Badge tone={STATUS[s.status]?.tone}>{STATUS[s.status]?.label}</Badge></td>
                     <td className="tabular px-4 py-3 text-right font-brand">{formatMoney(Number(s.total_cents))}</td>
                   </tr>

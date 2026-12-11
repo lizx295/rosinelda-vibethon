@@ -377,7 +377,7 @@ export default function PosPage() {
       </section>
 
       {/* Pedido: panel lateral en pantallas grandes, hoja inferior en celular */}
-      <aside className="hidden w-[400px] shrink-0 border-l border-line bg-surface lg:block">{cart}</aside>
+      <aside className="hidden w-[340px] shrink-0 xl:w-[400px] border-l border-line bg-surface lg:block">{cart}</aside>
       <div className="fixed inset-x-3 bottom-3 z-30 lg:hidden">
         <button onClick={() => setCartOpen(true)} className="flex h-14 w-full items-center justify-between rounded-2xl bg-accent px-5 font-brand text-white shadow-2xl">
           <span className="flex items-center gap-2"><Icon name="receipt" /> Ver pedido ({validLines.reduce((a, l) => a + l.quantity, 0)})</span>
@@ -424,6 +424,11 @@ export default function PosPage() {
 }
 
 /* ---------------- Constructor de helado paso a paso ---------------- */
+const short = (name: string) => {
+  const n = name.replace("Bola de ", "");
+  return n.charAt(0).toUpperCase() + n.slice(1);
+};
+
 function Builder({
   open,
   onClose,
@@ -439,38 +444,86 @@ function Builder({
 }) {
   const [step, setStep] = useState(0);
   const [base, setBase] = useState<Product | null>(null);
-  const [flavors, setFlavors] = useState<Product[]>([]);
+  const [slots, setSlots] = useState<(Product | null)[]>([null, null, null]);
+  const [active, setActive] = useState<number | null>(0); // bola que se va a llenar o cambiar
   const [tops, setTops] = useState<Product[]>([]);
+  const [hint, setHint] = useState<string | null>(null);
+
   useEffect(() => {
     if (open) {
       setStep(0);
       setBase(null);
-      setFlavors([]);
+      setSlots([null, null, null]);
+      setActive(0);
       setTops([]);
+      setHint(null);
     }
   }, [open]);
 
   const bases = products.filter((p) => p.kind === "cono");
   const flavs = products.filter((p) => p.kind === "sabor");
   const toppings = products.filter((p) => p.kind === "topping");
-  const MAX = base?.slug === "cono-galleta" ? 2 : 3;
+  const flavors = slots.filter((x): x is Product => !!x);
   const price = [base, ...flavors, ...tops].reduce((a, p) => a + (p?.price_cents ?? 0), 0);
-  const count = (p: Product, arr: Product[]) => arr.filter((x) => x.id === p.id).length;
+  const used = (p: Product) => flavors.filter((f) => f.id === p.id).length;
+
+  function chooseBase(p: Product) {
+    const max = p.slug === "cono-galleta" ? 2 : 3;
+    setBase(p);
+    // ajusta el número de bolas permitido por la base, conservando las elegidas
+    const kept = slots.filter(Boolean).slice(0, max);
+    const next = [...kept, ...Array(max - kept.length).fill(null)];
+    const empty = next.findIndex((x) => !x);
+    setSlots(next);
+    setActive(empty === -1 ? null : empty);
+    setStep(1);
+  }
+
+  function pickFlavor(p: Product) {
+    const target = active ?? slots.findIndex((x) => !x);
+    if (target === -1 || target === null) {
+      setHint("Ya elegiste todas las bolas. Toca una bola de arriba para cambiarla o quítala con la X.");
+      return;
+    }
+    const replacing = slots[target];
+    const extra = replacing?.id === p.id ? 0 : 1;
+    if (remaining(p) - used(p) < extra) {
+      setHint(`No hay stock suficiente de ${short(p.name)}.`);
+      return;
+    }
+    const next = slots.map((x, i) => (i === target ? p : x));
+    setSlots(next);
+    const empty = next.findIndex((x) => !x);
+    setActive(empty === -1 ? null : empty);
+    setHint(null);
+  }
+
+  function removeSlot(i: number) {
+    const next = slots.map((x, j) => (j === i ? null : x));
+    setSlots(next);
+    setActive(i);
+    setHint(null);
+  }
 
   const steps = ["Base", "Sabores", "Toppings"];
-  const tile = (p: Product, selected: number, onClick: () => void, disabled: boolean) => (
+  const canNext = step === 0 ? !!base : flavors.length > 0;
+
+  const tile = (p: Product, state: "off" | "on", onClick: () => void, disabled: boolean, extra?: React.ReactNode) => (
     <button
       key={p.id}
       onClick={onClick}
       disabled={disabled}
-      className={`relative flex items-center gap-3 rounded-2xl border-2 p-2 text-left transition disabled:opacity-40 ${selected ? "border-accent bg-accent/5" : "border-line hover:bg-surface-2"}`}
+      aria-pressed={state === "on"}
+      className={`relative flex items-center gap-3 rounded-2xl border-2 p-2 text-left transition active:scale-[.98] disabled:opacity-40 ${
+        state === "on" ? "border-accent bg-accent/5" : "border-line hover:border-accent/40 hover:bg-surface-2"
+      }`}
     >
       <img src={p.image_url ?? ""} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
-      <span className="min-w-0">
-        <span className="block truncate font-brand text-sm">{p.name.replace("Bola de ", "")}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-brand text-sm">{short(p.name)}</span>
         <span className="tabular text-xs text-muted">{formatMoney(p.price_cents)}</span>
       </span>
-      {selected > 0 && <span className="absolute right-2 top-2 grid size-6 animate-pop place-items-center rounded-full bg-accent font-brand text-xs text-white">{selected}</span>}
+      {extra}
     </button>
   );
 
@@ -480,8 +533,9 @@ function Builder({
         {steps.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-2">
             <button
-              onClick={() => (i === 0 || base) && setStep(i)}
+              onClick={() => (i === 0 || (base && (i < 2 || flavors.length))) && setStep(i)}
               className={`grid size-8 shrink-0 place-items-center rounded-full font-brand text-sm transition ${i <= step ? "bg-accent text-white" : "bg-surface-2 text-muted"}`}
+              aria-label={`Paso ${i + 1}: ${s}`}
             >
               {i < step ? <Icon name="check" className="size-4" /> : i + 1}
             </button>
@@ -491,39 +545,83 @@ function Builder({
         ))}
       </ol>
 
-      <div className="grid gap-5 md:grid-cols-[1fr_200px]">
-        <div className="grid content-start gap-2 sm:grid-cols-2">
-          {step === 0 && bases.map((p) => tile(p, base?.id === p.id ? 1 : 0, () => { setBase(p); setFlavors((f) => f.slice(0, p.slug === "cono-galleta" ? 2 : 3)); setStep(1); }, remaining(p) < 1))}
-          {step === 1 && (
+      <div className="grid gap-5 md:grid-cols-[1fr_210px]">
+        <div className="min-w-0">
+          {step === 0 && (
             <>
-              <p className="text-sm text-muted sm:col-span-2">Elige hasta {MAX} bolas (puedes repetir sabor). Toca de nuevo para quitar.</p>
-              {flavs.map((p) => {
-                const c = count(p, flavors);
-                return tile(
-                  p,
-                  c,
-                  () => {
-                    if (flavors.length < MAX && remaining(p) - c >= 1) setFlavors([...flavors, p]);
-                    else if (c > 0) setFlavors(flavors.filter((x, i) => i !== flavors.findIndex((y) => y.id === p.id)));
-                  },
-                  remaining(p) - c < 1 && c === 0,
-                );
-              })}
+              <p className="mb-3 text-sm text-muted">¿En qué lo servimos?</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {bases.map((p) =>
+                  tile(p, base?.id === p.id ? "on" : "off", () => chooseBase(p), remaining(p) < 1,
+                    base?.id === p.id ? <Icon name="check" className="size-5 text-accent" /> : null),
+                )}
+              </div>
             </>
           )}
-          {step === 2 &&
-            toppings.map((p) => {
-              const sel = tops.some((t) => t.id === p.id);
-              return tile(p, sel ? 1 : 0, () => setTops(sel ? tops.filter((t) => t.id !== p.id) : [...tops, p]), !sel && remaining(p) < 1);
-            })}
+
+          {step === 1 && (
+            <>
+              {/* Bolas elegidas: cada una se puede quitar o cambiar */}
+              <div className="mb-3 flex flex-wrap gap-2" aria-label="Bolas elegidas">
+                {slots.map((f, i) => (
+                  <div
+                    key={i}
+                    className={`flex h-12 min-w-36 flex-1 items-center gap-2 rounded-2xl border-2 pl-2 pr-1 text-sm transition ${
+                      active === i ? "border-accent bg-accent/5" : f ? "border-line bg-surface" : "border-dashed border-line"
+                    }`}
+                  >
+                    {f ? (
+                      <>
+                        <button onClick={() => { setActive(active === i ? null : i); setHint(null); }} className="flex min-w-0 flex-1 items-center gap-2 text-left" title="Cambiar este sabor">
+                          <span className="size-6 shrink-0 rounded-full border border-black/10" style={{ background: f.color ?? "#F6E7B8" }} />
+                          <span className="min-w-0">
+                            <span className="block truncate font-brand">{short(f.name)}</span>
+                            <span className="block text-[11px] leading-none text-muted">{active === i ? "Elige el nuevo sabor" : `Bola ${i + 1} · tocar para cambiar`}</span>
+                          </span>
+                        </button>
+                        <button onClick={() => removeSlot(i)} className="grid size-9 shrink-0 place-items-center rounded-xl text-muted hover:bg-danger/10 hover:text-danger" aria-label={`Quitar bola ${i + 1}`}>
+                          <Icon name="x" className="size-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <button onClick={() => setActive(i)} className={`flex-1 text-left ${active === i ? "font-brand text-accent" : "text-muted"}`}>
+                        Bola {i + 1}{active === i ? " · elige un sabor" : i === 0 ? "" : " (opcional)"}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {hint && <p role="status" className="mb-3 rounded-xl bg-warn/10 px-3 py-2 text-sm text-warn">{hint}</p>}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {flavs.map((p) => {
+                  const n = used(p);
+                  return tile(p, n ? "on" : "off", () => pickFlavor(p), remaining(p) - n < 1 && !(active !== null && slots[active]?.id === p.id),
+                    n ? <span className="grid size-6 place-items-center rounded-full bg-accent font-brand text-xs text-white">{n}</span> : <Icon name="plus" className="size-5 text-muted" />);
+                })}
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <p className="mb-3 text-sm text-muted">Toca para agregar o quitar. Puedes elegir varios o ninguno.</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {toppings.map((p) => {
+                  const sel = tops.some((t) => t.id === p.id);
+                  return tile(p, sel ? "on" : "off", () => setTops(sel ? tops.filter((t) => t.id !== p.id) : [...tops, p]), !sel && remaining(p) < 1,
+                    <span className={`grid size-6 place-items-center rounded-md border-2 ${sel ? "border-accent bg-accent text-white" : "border-line"}`}>{sel && <Icon name="check" className="size-4" />}</span>);
+                })}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Vista previa en vivo */}
-        <div className="rounded-2xl bg-surface-2 p-4">
-          <svg viewBox="0 0 120 150" className="mx-auto h-40" aria-hidden>
-            {flavors.slice().reverse().map((f, i) => {
-              const idx = flavors.length - 1 - i;
-              return <circle key={idx} cx={60 + (idx % 2 ? 6 : -6) * (idx ? 1 : 0)} cy={70 - idx * 22} r="24" fill={f.color ?? "#F6E7B8"} stroke="#5C3317" strokeWidth="2" style={{ animation: "pop .35s both" }} />;
+        <div className="rounded-2xl bg-surface-2 p-4 md:sticky md:top-20 md:self-start">
+          <svg viewBox="0 0 120 150" className="mx-auto h-36" aria-hidden>
+            {flavors.slice().reverse().map((f, ri) => {
+              const idx = flavors.length - 1 - ri;
+              return <circle key={`${idx}-${f.id}`} cx={60 + (idx === 1 ? 7 : idx === 2 ? -5 : 0)} cy={70 - idx * 22} r="24" fill={f.color ?? "#F6E7B8"} stroke="#5C3317" strokeWidth="2" style={{ animation: "pop .35s both" }} />;
             })}
             {tops.length > 0 && flavors.length > 0 && <path d={`M44 ${62 - (flavors.length - 1) * 22} q16 -14 32 0`} stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />}
             {base?.slug === "vaso" ? (
@@ -534,10 +632,20 @@ function Builder({
               <path d="M36 82 H84 L62 146 Q60 150 58 146 Z" fill={base ? (base.slug === "cono-waffle" ? "#D9944A" : "#E8B36B") : "none"} stroke="#5C3317" strokeWidth="2" strokeDasharray={base ? "0" : "4 4"} />
             )}
           </svg>
-          <ul className="mt-2 space-y-0.5 text-sm">
-            <li className="text-muted">{base?.name ?? "Sin base"}</li>
+          <ul className="mt-2 space-y-1 text-sm">
+            <li className="flex items-center justify-between gap-2">
+              <span className={base ? "" : "text-muted"}>{base?.name ?? "Sin base"}</span>
+              {base && step > 0 && <button onClick={() => setStep(0)} className="text-xs text-accent hover:underline">Cambiar</button>}
+            </li>
             {flavors.map((f, i) => <li key={i}>{f.name}</li>)}
-            {tops.map((t) => <li key={t.id} className="text-muted">+ {t.name}</li>)}
+            {tops.map((t) => (
+              <li key={t.id} className="flex items-center justify-between gap-2 text-muted">
+                + {t.name}
+                <button onClick={() => setTops(tops.filter((x) => x.id !== t.id))} className="grid size-6 place-items-center rounded-md hover:bg-danger/10 hover:text-danger" aria-label={`Quitar ${t.name}`}>
+                  <Icon name="x" className="size-3.5" />
+                </button>
+              </li>
+            ))}
           </ul>
           <p className="tabular mt-3 border-t border-line pt-2 text-right font-brand text-2xl text-primary">{formatMoney(price)}</p>
         </div>
@@ -548,8 +656,8 @@ function Builder({
           {step ? "Atrás" : "Cancelar"}
         </Button>
         {step < 2 ? (
-          <Button onClick={() => setStep(step + 1)} disabled={step === 0 ? !base : flavors.length === 0}>
-            Siguiente
+          <Button onClick={() => setStep(step + 1)} disabled={!canNext}>
+            {step === 1 && flavors.length === 0 ? "Elige al menos un sabor" : "Siguiente"}
           </Button>
         ) : (
           <Button variant="accent" icon="plus" onClick={() => base && onAdd([base, ...flavors, ...tops])} disabled={!base || !flavors.length}>
@@ -560,4 +668,3 @@ function Builder({
     </Modal>
   );
 }
-

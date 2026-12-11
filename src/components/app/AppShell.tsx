@@ -45,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const items = NAV.filter((n) => !n.admin || user?.role === "admin");
   const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
   const isPos = pathname.startsWith("/app/pos");
+  const mini = collapsed || isPos; // en la caja se gana espacio para productos y pedido
 
   return (
     <SessionCtx.Provider value={user}>
@@ -58,13 +59,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Menú lateral animado */}
           <aside
             className={`no-print fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-surface transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]
-              ${open ? "translate-x-0" : "-translate-x-full"} w-72 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${collapsed ? "lg:w-[76px]" : "lg:w-64"}`}
+              ${open ? "translate-x-0" : "-translate-x-full"} w-72 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${mini ? "lg:w-[76px]" : "lg:w-64"}`}
             aria-label="Menú principal"
           >
             <div className="flex h-16 items-center justify-between gap-2 px-4">
               <Link href="/app" className="h-10 overflow-hidden" aria-label="Inicio">
-                {collapsed ? <Swirl className="hidden h-10 lg:block" /> : null}
-                <Logo className={`h-10 text-[15px] ${collapsed ? "lg:hidden" : ""}`} />
+                {mini ? <Swirl className="hidden h-10 lg:block" /> : null}
+                <Logo className={`h-10 text-[15px] ${mini ? "lg:hidden" : ""}`} />
               </Link>
               <button onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Cerrar menú">
                 <Icon name="x" />
@@ -77,23 +78,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={n.href}
                     href={n.href}
-                    title={collapsed ? n.label : undefined}
+                    title={mini ? n.label : undefined}
                     style={{ animationDelay: `${i * 35}ms` }}
                     className={`group relative flex h-11 animate-rise items-center gap-3 rounded-xl px-3 font-brand text-[15px] transition
                       ${active ? "bg-accent/10 text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
                   >
                     <span className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent transition-all duration-300 ${active ? "opacity-100" : "scale-y-0 opacity-0"}`} />
                     <Icon name={n.icon} className="size-5 shrink-0 transition-transform group-hover:scale-110" />
-                    <span className={`truncate transition-opacity ${collapsed ? "lg:pointer-events-none lg:opacity-0" : ""}`}>{n.label}</span>
+                    <span className={`truncate transition-opacity ${mini ? "lg:pointer-events-none lg:opacity-0" : ""}`}>{n.label}</span>
                   </Link>
                 );
               })}
             </nav>
             <div className="border-t border-line p-3">
               {user ? (
-                <div className={`mb-2 flex items-center gap-3 rounded-xl px-2 py-2 ${collapsed ? "lg:justify-center" : ""}`}>
+                <div className={`mb-2 flex items-center gap-3 rounded-xl px-2 py-2 ${mini ? "lg:justify-center" : ""}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-brand text-primary-ink">{user.name.charAt(0)}</span>
-                  <span className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
+                  <span className={`min-w-0 ${mini ? "lg:hidden" : ""}`}>
                     <span className="block truncate text-sm font-semibold">{user.name}</span>
                     <span className="block text-xs capitalize text-muted">{user.role === "admin" ? "Administrador" : "Cajero"}</span>
                   </span>
@@ -103,11 +104,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
               <button onClick={logout} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-danger/10 hover:text-danger">
                 <Icon name="logout" />
-                <span className={collapsed ? "lg:hidden" : ""}>Cerrar sesión</span>
+                <span className={mini ? "lg:hidden" : ""}>Cerrar sesión</span>
               </button>
-              <button onClick={toggleCollapse} className="mt-1 hidden h-10 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-surface-2 lg:flex" aria-label="Contraer menú">
+              <button onClick={toggleCollapse} className={`mt-1 h-10 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-surface-2 ${isPos ? "hidden" : "hidden lg:flex"}`} aria-label="Contraer menú">
                 <Icon name={collapsed ? "chevronRight" : "chevronLeft"} />
-                <span className={collapsed ? "lg:hidden" : ""}>Contraer</span>
+                <span className={mini ? "lg:hidden" : ""}>Contraer</span>
               </button>
             </div>
           </aside>

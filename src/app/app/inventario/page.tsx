@@ -88,7 +88,7 @@ export default function InventoryPage() {
                       const suggest = Math.max(Number(s.min_stock) * 2 - Number(s.stock), Math.ceil(Number(s.daily_use) * 7));
                       return (
                         <tr key={s.id} className="hover:bg-surface-2/50">
-                          <td className="px-4 py-3">
+                          <td className="px-3 py-3 sm:px-4">
                             <span className="font-brand">{s.name}</span>
                             <span className="block text-xs text-muted">En {s.used_in} receta(s)</span>
                           </td>
@@ -112,8 +112,8 @@ export default function InventoryPage() {
                             )}
                           </td>
                           {isAdmin && (
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
-                              <Button size="sm" variant="outline" icon="truck" onClick={() => setEntry({ s, type: "ingreso" })}>Ingreso</Button>
+                            <td className="whitespace-nowrap px-2 py-3 text-right sm:px-4">
+                              <Button size="sm" variant="outline" icon="truck" onClick={() => setEntry({ s, type: "ingreso" })} aria-label={`Ingreso de ${s.name}`}><span className="hidden sm:inline">Ingreso</span></Button>
                               <button onClick={() => setEdit(s)} className="ml-1 inline-grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2" aria-label={`Editar ${s.name}`}>
                                 <Icon name="edit" className="size-4" />
                               </button>

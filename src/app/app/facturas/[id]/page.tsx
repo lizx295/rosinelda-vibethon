@@ -116,23 +116,23 @@ export default function InvoicePage() {
           </div>
         </section>
 
-        <table className="my-5 w-full text-sm">
+        <table className="my-5 w-full text-xs sm:text-sm">
           <thead>
             <tr className="border-b border-[#ecd9c6] text-left text-xs uppercase tracking-wider text-[#7a5b47]">
-              <th className="py-2 font-normal">Cant.</th>
+              <th className="py-2 pr-2 font-normal">Cant.</th>
               <th className="py-2 font-normal">Descripción</th>
-              <th className="py-2 text-right font-normal">P. unit.</th>
-              <th className="py-2 text-right font-normal">Desc.</th>
+              <th className="whitespace-nowrap py-2 text-right font-normal">P. unit.</th>
+              <th className="hidden py-2 text-right font-normal sm:table-cell">Desc.</th>
               <th className="py-2 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="tabular">
             {items.map((it) => (
               <tr key={it.id} className="border-b border-[#ecd9c6]/60">
-                <td className="py-2">{it.quantity}</td>
+                <td className="py-2 pr-2">{it.quantity}</td>
                 <td className="py-2">{it.product_name}{it.group_label && <span className="text-xs text-[#7a5b47]"> · {it.group_label}</span>}</td>
                 <td className="py-2 text-right">{formatMoney(Number(it.unit_price_cents))}</td>
-                <td className="py-2 text-right">{Number(it.discount_cents) ? formatMoney(Number(it.discount_cents)) : "—"}</td>
+                <td className="hidden py-2 text-right sm:table-cell">{Number(it.discount_cents) ? formatMoney(Number(it.discount_cents)) : "—"}</td>
                 <td className="py-2 text-right">{formatMoney(Number(it.line_total_cents))}</td>
               </tr>
             ))}
