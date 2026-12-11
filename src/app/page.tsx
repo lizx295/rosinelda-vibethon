@@ -150,24 +150,20 @@ async function LiveSections() {
           <div className="absolute inset-x-0 top-28 -z-10 flex justify-center text-primary/[0.08]">
             <OutlineWord className="text-[17vw] md:text-[13vw]">Naturales</OutlineWord>
           </div>
-          <img src="/media/artes/fruta-fresa.webp" alt="" aria-hidden width={93} height={121} className="float absolute right-[5%] top-10 -z-10 w-10 drop-shadow-lg md:left-[4%] md:right-auto md:top-20 md:w-14" style={{ "--r": "-14deg" } as React.CSSProperties} />
-          <img src="/media/artes/fruta-kiwi.webp" alt="" aria-hidden width={118} height={120} className="float absolute bottom-6 right-[5%] -z-10 w-12 drop-shadow-lg md:w-16" style={{ "--d": "7s" } as React.CSSProperties} />
           <div className="mx-auto flex max-w-6xl items-start justify-between gap-6 px-5">
             <div id="favoritos">
               <SectionTitle eyebrow="Favoritos de la casa" title="El placer de saborear">Copas, frutas y café preparados al momento, como desde 1988.</SectionTitle>
             </div>
             <NaturalRibbon className="hidden h-24 shrink-0 drop-shadow-md sm:block" />
           </div>
-          <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-10 pt-2 [scrollbar-width:none] md:justify-center md:gap-0 md:overflow-visible">
-            {favorites.map((p, i) => (
-              <li key={p.id} className={`shrink-0 snap-center md:-ml-5 md:first:ml-0 ${i % 2 ? "md:mt-14" : ""}`}>
-                <a
-                  href="#catalogo"
-                  className="group relative block size-44 overflow-hidden rounded-full border-[6px] border-surface shadow-xl transition duration-300 hover:z-10 hover:-translate-y-2 hover:scale-105 focus-visible:z-10 sm:size-48 lg:size-52"
-                >
-                  <Photo src={p.image_url} alt="" fill sizes="(min-width: 1024px) 208px, 192px" className="object-cover transition duration-700 group-hover:scale-110" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
-                  <span className="absolute inset-x-4 bottom-7 text-center font-display text-lg font-semibold leading-tight text-white drop-shadow-md">{p.name}</span>
+          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-8 px-5 pb-10 pt-2 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
+            {favorites.map((p) => (
+              <li key={p.id}>
+                <a href="#catalogo" className="group flex flex-col items-center gap-3 text-center">
+                  <span className="relative block aspect-square w-full max-w-[200px] overflow-hidden rounded-full border-[6px] border-surface shadow-xl transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-2xl">
+                    <Photo src={p.image_url} alt="" fill sizes="(min-width: 1024px) 180px, (min-width: 640px) 30vw, 45vw" className="object-cover transition duration-700 group-hover:scale-110" />
+                  </span>
+                  <span className="font-display text-lg font-semibold leading-tight text-primary">{p.name}</span>
                 </a>
               </li>
             ))}

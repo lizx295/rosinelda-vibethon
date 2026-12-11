@@ -7,6 +7,7 @@ import { Button, ErrorState, Input, Modal, Select, Skeleton, useToast } from "@/
 import { Icon } from "@/components/Icon";
 import { PaymentDialog } from "@/components/app/PaymentDialog";
 import { Photo } from "@/components/Photo";
+import { IceCreamPreview } from "@/components/app/IceCreamPreview";
 
 type Line = { key: string; productId: number; quantity: number; group?: string };
 type Customer = { id: number; id_type: string; id_number: string; name: string; email: string | null; address: string | null; phone: string | null; points: number };
@@ -619,20 +620,7 @@ function Builder({
 
         {/* Vista previa en vivo */}
         <div className="rounded-2xl bg-surface-2 p-4 md:sticky md:top-20 md:self-start">
-          <svg viewBox="0 0 120 150" className="mx-auto h-36" aria-hidden>
-            {flavors.slice().reverse().map((f, ri) => {
-              const idx = flavors.length - 1 - ri;
-              return <circle key={`${idx}-${f.id}`} cx={60 + (idx === 1 ? 7 : idx === 2 ? -5 : 0)} cy={70 - idx * 22} r="24" fill={f.color ?? "#F6E7B8"} stroke="#5C3317" strokeWidth="2" style={{ animation: "pop .35s both" }} />;
-            })}
-            {tops.length > 0 && flavors.length > 0 && <path d={`M44 ${62 - (flavors.length - 1) * 22} q16 -14 32 0`} stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />}
-            {base?.slug === "vaso" ? (
-              <path d="M34 80 H86 L80 140 H40 Z" fill="#fff" stroke="#5C3317" strokeWidth="2" />
-            ) : base?.slug === "canasta" ? (
-              <path d="M30 80 Q60 72 90 80 L80 120 Q60 128 40 120 Z" fill="#E2A65A" stroke="#5C3317" strokeWidth="2" />
-            ) : (
-              <path d="M36 82 H84 L62 146 Q60 150 58 146 Z" fill={base ? (base.slug === "cono-waffle" ? "#D9944A" : "#E8B36B") : "none"} stroke="#5C3317" strokeWidth="2" strokeDasharray={base ? "0" : "4 4"} />
-            )}
-          </svg>
+          <IceCreamPreview base={base} flavors={flavors} toppings={tops} className="mx-auto h-56 w-auto md:h-64" />
           <ul className="mt-2 space-y-1 text-sm">
             <li className="flex items-center justify-between gap-2">
               <span className={base ? "" : "text-muted"}>{base?.name ?? "Sin base"}</span>
