@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
 import { Logo } from "@/components/Logo";
@@ -18,9 +19,9 @@ export default function LoginPage() {
       </section>
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm animate-rise">
-          <a href="/" className="mb-10 inline-block h-16" aria-label="Volver al sitio">
+          <Link href="/" className="mb-10 inline-block h-16" aria-label="Volver al sitio">
             <Logo className="h-16 text-[22px]" />
-          </a>
+          </Link>
           <h1 className="font-display text-3xl font-semibold text-primary">Bienvenida, bienvenido</h1>
           <p className="mb-8 mt-1 text-muted">Ingresa con tu usuario de caja o de administración.</p>
           <Suspense>
