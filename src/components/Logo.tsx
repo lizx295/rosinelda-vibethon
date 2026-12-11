@@ -1,3 +1,4 @@
+import { ROUND_ARCS, ROUND_PATHS } from "./round-logo-paths";
 import { ICON_VIEWBOX, LOGO_PATHS, LOGO_VIEWBOX } from "./logo-paths";
 
 /**
@@ -37,6 +38,30 @@ export function Logo({ className = "", light = false, title = "Rosinelda, helade
           fillRule={p.evenOdd ? "evenodd" : undefined}
           className={p.icon ? "origin-bottom transition-transform duration-500 group-hover:-translate-y-0.5" : undefined}
         />
+      ))}
+    </svg>
+  );
+}
+
+
+/**
+ * Logotipo circular (foto de perfil de la carpeta de marca): "Rosinelda" en arco,
+ * helado con sello "desde 1988" y "heladería · frutería · cafetería".
+ * - `color`: nombre café, lema celeste, sin fondo (sigue el tema con --logo-ink).
+ * - `rosa`: círculo rosado con letras blancas, como en redes sociales.
+ */
+export function RoundLogo({ className = "", variant = "color", title = "Rosinelda, heladería, frutería y cafetería, desde 1988" }: { className?: string; variant?: "color" | "rosa"; title?: string }) {
+  const rosa = variant === "rosa";
+  const ink = rosa ? "#ffffff" : "var(--logo-ink)";
+  const tag = rosa ? "#ffffff" : "var(--logo-tag)";
+  return (
+    <svg viewBox="0 0 750 750" className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+      {rosa && <circle cx="375" cy="375" r="375" fill="#e81f76" />}
+      {ROUND_ARCS.map((d) => (
+        <path key={d} d={d} fill="none" stroke={ink} strokeWidth="3.2" strokeLinecap="round" />
+      ))}
+      {ROUND_PATHS.map((p, i) => (
+        <path key={i} transform={p.t} d={p.d} fill={p.role === "ink" ? ink : p.role === "tag" ? tag : p.fill} fillRule={p.evenOdd ? "evenodd" : undefined} />
       ))}
     </svg>
   );

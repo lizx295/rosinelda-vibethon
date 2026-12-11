@@ -207,28 +207,70 @@ erDiagram
 
 ---
 
+## Rendimiento y caché
+
+- **Sitio público con ISR**: la página `/` se genera una vez y se sirve desde la red de Vercel. Se regenera sola cada 5 minutos y **al instante** cuando el panel cambia algo visible (productos, precios, promociones, stock, datos del local o una venta que agota un producto): `handle()` en `src/lib/api.ts` llama a `revalidatePath("/")` tras cada cambio de esas rutas.
+- **Panel con caché en el navegador** (*stale-while-revalidate*, `useApi` en `src/lib/client.ts`): al volver a una pantalla se ven al instante los últimos datos y se actualizan en segundo plano. Se vacía al cerrar sesión.
+- **Imágenes optimizadas**: `next/image` entrega cada foto al tamaño en pantalla, en AVIF o WebP, cacheada 31 días (`src/components/Photo.tsx`).
+- **Video de portada**: bucle de 16 s (1,3 MB en computadora y 0,6 MB vertical en celular, antes 7,6 MB y 84 s), con la primera imagen visible al instante y fundido al empezar.
+- **Cabeceras de caché** para `/media/*` (videos un año, fotos y artes una semana) en `next.config.ts`.
+- Funciones de Vercel y base de Turso en la misma zona (Washington / us-east-1); cada transacción se reintenta sola si Turso la cancela por un corte.
+
 ## Cómo ejecutarlo
 
 Requisitos: Node 20 o superior.
 
 ```bash
 npm install
-cp .env.example .env.local     # completa las variables (ver abajo)
-npm run db:seed                # crea el esquema y carga los datos de demostración
+cp .env.example .env.local     # AUTH_SECRET (y BLOB_READ_WRITE_TOKEN si vas a subir imágenes)
+npm run db:seed                # crea la base LOCAL (local.db) con los datos de demostración
 npm run db:check               # verifica la integridad: stock = kardex, 1 pago y 1 factura por venta, totales, numeración
-npm run dev                    # http://localhost:3000
+npm run dev                    # http://localhost:3000 contra la base local
 ```
 
-Sin variables de entorno, la app usa un archivo SQLite local (`local.db`) y las imágenes de `/public`, útil para desarrollo.
+### Entornos: local, vista previa y producción
+
+| Dónde | Base de datos | Cómo se usa |
+|---|---|---|
+| **Local** (`npm run dev`) | `local.db` (SQLite en tu computadora) | Para probar sin miedo: las ventas de prueba no tocan producción. |
+| **Local contra producción** (`npm run dev:prod`) | Turso | Solo para revisar algo con los datos reales. Lee `.env.production.local`. |
+| **Vista previa** (cualquier rama distinta de `main`) | Turso | Vercel publica cada rama en una URL propia para probarla antes de pasarla a producción. |
+| **Producción** (rama `main`) | Turso | https://rosinelda-heladeria.vercel.app |
+
+Comandos de base de datos:
+
+| Comando | Qué hace |
+|---|---|
+| `npm run db:seed` | Borra y recrea la base **local** con los datos de demostración. |
+| `npm run db:check` | Verifica la integridad de la base local. |
+| `npm run db:check:prod` | Verifica la integridad de la base de **producción** (solo lectura). |
+| `npm run db:seed:prod` | Borra y recrea la base de **producción**. Pide un comando explícito a propósito: el script se niega a borrar Turso si no se usa este. |
+
+### Flujo de trabajo con ramas
+
+`main` es siempre lo que está en producción. Cada cambio se hace en una rama aparte:
+
+```bash
+git switch main && git pull                  # partir de lo último
+git switch -c mejora/nombre-del-cambio       # 1. crear una rama
+npm run dev                                  # 2. probar en http://localhost:3000 (base local)
+git add -A && git commit -m "Qué cambió"     # 3. guardar avances (varios commits, de a poco)
+git push -u origin mejora/nombre-del-cambio  # 4. subir la rama → Vercel crea una URL de vista previa
+# 5. cuando todo está bien, pasar a producción:
+git switch main && git merge --no-ff mejora/nombre-del-cambio && git push
+```
+
+Al hacer `push` a `main`, Vercel publica la nueva versión en producción en menos de un minuto. Si algo sale mal, se vuelve a la versión anterior desde el panel de Vercel (*Instant Rollback*) o con `git revert`.
 
 ### Variables de entorno
 
 | Variable | Para qué |
 |---|---|
-| `TURSO_DATABASE_URL` | URL `libsql://…` de la base en Turso |
+| `TURSO_DATABASE_URL` | URL `libsql://…` de la base en Turso (en local va en `.env.production.local`) |
 | `TURSO_AUTH_TOKEN` | Token de la base |
 | `AUTH_SECRET` | Secreto para firmar las sesiones (32 caracteres aleatorios o más) |
 | `BLOB_READ_WRITE_TOKEN` | Token de Vercel Blob (lo crea Vercel al conectar un Blob store) |
+| `NEXT_PUBLIC_SITE_URL` | URL pública para SEO (canonical, sitemap). En Vercel se detecta sola si falta. |
 
 Los tokens se configuran en Vercel y **nunca** se suben al repositorio (`.env*.local` está en `.gitignore`).
 
@@ -240,7 +282,7 @@ Los tokens se configuran en Vercel y **nunca** se suben al repositorio (`.env*.l
 - 2 usuarios, 7 clientes ficticios (cédulas con dígito verificador válido), 3 promociones.
 - Unas 66 ventas de los últimos 7 días generadas **con el mismo flujo de la app** (crear pedido, pagar, facturar, descontar stock), incluidos pagos rechazados, una factura anulada y mermas, para que el panel tenga datos reales.
 
-Si `BLOB_READ_WRITE_TOKEN` está definido, el script sube las imágenes del catálogo a Vercel Blob.
+En producción (`npm run db:seed:prod`) el script sube las imágenes del catálogo a Vercel Blob; en local usa las de `/public`.
 
 ### Prueba sugerida para el jurado (unos 3 minutos)
 

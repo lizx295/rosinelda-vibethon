@@ -109,7 +109,7 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
   -webkit-font-smoothing: antialiased;
 }
-* { border-color: var(--line); }
+@layer base { *, ::before, ::after { border-color: var(--line); } }
 
 /* Transición del modo oscuro: un círculo que se expande desde el botón (View Transitions) */
 ::view-transition-old(root),
