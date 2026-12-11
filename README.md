@@ -1,36 +1,281 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# La Rosinelda · Gestión y sitio promocional
 
-## Getting Started
+**VibeThon 2026 · Reto Rosinelda** · IEEE Computer Society UTN SBC
 
-First, run the development server:
+Aplicación web única, responsiva para celular y computador, para **La Rosinelda**, heladería, frutería y cafetería de Ibarra (Imbabura) desde 1988. Cumple dos funciones:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Gestión** (`/app`): vender, cobrar, facturar y controlar el inventario, con dos roles.
+- **Promoción** (`/`): sitio público sin inicio de sesión con el local, el menú, las promociones y el contacto.
+
+Todo funciona contra la base de datos en **Turso**. No hay datos escritos en el código ni pantallas simuladas: cada venta, pago, factura y movimiento de stock se guarda y se refleja en el resto de la aplicación.
+
+> URL de producción: _(se completa al desplegar en Vercel)_
+
+---
+
+## Credenciales de demostración
+
+| Rol | Usuario | Contraseña | Puede |
+|---|---|---|---|
+| Administrador | `admin` | `Rosinelda2026!` | Todo: catálogo, precios, inventario, promociones, IVA, anular facturas |
+| Cajero | `cajero` | `Caja2026!` | Vender, cobrar y consultar (catálogo e inventario en solo lectura) |
+
+**Datos útiles para probar**
+
+| Qué | Valor |
+|---|---|
+| Tarjeta aprobada | `4111 1111 1111 1111` (o cualquier número válido por Luhn) |
+| Tarjeta rechazada (fondos insuficientes) | `4000 0000 0000 0002` |
+| Tarjeta rechazada (vencida) | cualquier número válido que termine en `0069` |
+| Transferencia | cualquier referencia de 6 a 20 caracteres; una referencia ya usada se rechaza |
+| Cliente con 9 puntos (la próxima compra completa 10 y permite canjear) | cédula `1014001000` · Ana Lucía Pozo |
+| Producto con poco stock | Banana Split y Waffles (stock bajo de banano) |
+
+---
+
+## Módulos obligatorios: dónde verlos
+
+| # | Módulo | Dónde | Qué demostrar |
+|---|---|---|---|
+| 1 | Catálogo | `/app/catalogo` | Crear, editar, desactivar; imagen en Vercel Blob; receta por producto. Un cambio de precio aparece en caja al instante (la caja recarga el catálogo y el servidor siempre recalcula con el precio vigente). |
+| 2 | Punto de venta | `/app/pos` | Pedido con cantidades, descuentos (por promoción, en % o en USD) y subtotal, IVA y total al centavo. Constructor de helado paso a paso. |
+| 3 | Pago simulado | diálogo «Cobrar» | Efectivo con vuelto, tarjeta aprobada o rechazada, transferencia con referencia. Cada intento queda guardado en `payments`. Un pago rechazado no cierra la venta. |
+| 4 | Facturación | `/app/facturas` | Número secuencial único, cliente o «Consumidor final», detalle, IVA, total y forma de pago. Imprimir (con QR de demostración) y anular con motivo; la anulación devuelve el stock. |
+| 5 | Inventario | `/app/inventario` | Stock actual y mínimo, ingreso de mercadería, salida automática por venta, alertas, sugerencia de reposición e historial (kardex). Sin stock suficiente no se puede vender. |
+| 6 | Panel de gestión | `/app` | Ventas del día, más vendidos, stock bajo, total por forma de pago y gráficos por hora y por sabor. Todo calculado con consultas sobre las ventas registradas. |
+| 7 | Acceso por rol | `/login` | Sesión con JWT en cookie `httpOnly`. El cajero no puede editar catálogo, precios ni inventario: lo bloquean la interfaz, el `proxy` y cada ruta de la API (responde 403). |
+| 8 | Sitio promocional | `/` | Presentación, catálogo, promociones, «helado del día» y contacto. Lee la base en cada visita: un producto o promoción modificados en el panel aparecen de inmediato. |
+
+**Ideas opcionales implementadas**: constructor de helado paso a paso con precio en vivo, punto de venta táctil para tablet, esqueletos de carga y mensajes de error claros, «helado del día» calculado con los sabores más vendidos, factura imprimible con QR de demostración, pantalla de cocina (en preparación, listo, entregado), sugerencia de reposición, programa de puntos (10 compras = helado gratis) y gráficos de ventas por hora y por sabor.
+
+---
+
+## Stack
+
+| Componente | Elección |
+|---|---|
+| Framework | **Next.js 16** (App Router, Cache Components) + React 19 + TypeScript |
+| Estilos | Tailwind CSS 4 con variables de diseño propias (sin plantillas) |
+| Base de datos | **Turso** (libSQL) con `@libsql/client`; SQL escrito a mano, sin ORM |
+| Backend | Rutas de API de Next.js (`src/app/api/**`) en el mismo proyecto |
+| Hosting | **Vercel** |
+| Imágenes | **Vercel Blob** (catálogo y promociones) |
+| Autenticación | `jose` (JWT HS256) + `bcryptjs` |
+| Otros | `qrcode` para el QR de la factura |
+
+La aplicación no consume APIs externas: todos los datos salen del backend propio.
+
+### Identidad visual
+
+- **Tipografías**: *Myriad Pro Bold* (archivo entregado por Rosinelda) para títulos de interfaz, botones y cifras; *Source Sans 3* como texto (la alternativa libre más cercana a Myriad Pro Regular); *Fraunces* para titulares decorativos y *Almendra* para la palabra «Rosinelda» del logo, en lugar de *Harrington*, que es una fuente con licencia.
+- **Colores del manual de marca**: celeste `#6BC4E8`, rosado `#E81F76`, rojo `#F32735`, amarillo `#F5CE3E`, azul `#2B5597`, más el café chocolate de los titulares.
+- **Vibe Pack (provisional)**: la paleta base está en tres variables CSS (`--vibe-1` café `#5C3317`, `--vibe-2` rosado `#E81F76`, `--vibe-3` crema `#FFF6EC`) en `src/app/globals.css`. El logo provisional en SVG está en `src/components/Logo.tsx` y en `public/logo-provisional.svg`. Cuando se revele el Vibe Pack se cambian esos dos puntos.
+- **Micro-interacción**: modo oscuro con un sol que se transforma en luna y un círculo que revela el nuevo tema desde el botón (View Transitions API). Además: menú lateral animado y contraíble, y parallax de frutas en la portada.
+- Sin emojis: todos los íconos son SVG propios (`src/components/Icon.tsx`).
+
+---
+
+## Mapa de la base de datos
+
+```mermaid
+erDiagram
+    users ||--o{ sales : "registra"
+    users ||--o{ payments : "cobra"
+    users ||--o{ inventory_movements : "hace"
+    categories ||--o{ products : "agrupa"
+    products ||--o{ recipe_items : "receta"
+    supplies ||--o{ recipe_items : "insumo"
+    products ||--o{ sale_items : "se vende en"
+    products ||--o{ promotions : "en promoción"
+    customers ||--o{ sales : "compra"
+    sales ||--|{ sale_items : "detalle"
+    sales ||--o{ payments : "intentos"
+    sales ||--o| invoices : "factura"
+    payments ||--o| invoices : "pago aprobado"
+    supplies ||--o{ inventory_movements : "kardex"
+    sales ||--o{ inventory_movements : "salida por venta"
+    invoices ||--o{ inventory_movements : "devolución por anulación"
+
+    settings {
+        text key PK "iva_rate_bp, datos del local"
+    }
+    users {
+        int id PK
+        text username UK
+        text role "admin | cajero"
+    }
+    categories {
+        int id PK
+        text kind "sabor, cono, copa, topping, bebida, cafeteria, paleta"
+    }
+    products {
+        int id PK
+        int category_id FK
+        int price_cents
+        text image_url
+        int active
+    }
+    supplies {
+        int id PK
+        text unit "g | ml | u"
+        int stock "CHECK >= 0"
+        int min_stock
+    }
+    recipe_items {
+        int product_id PK
+        int supply_id PK
+        int quantity
+    }
+    customers {
+        int id PK
+        text id_number UK
+        int points
+    }
+    sales {
+        int id PK
+        text status "pendiente, pagada, anulada, cancelada"
+        int subtotal_cents
+        int iva_rate_bp
+        int iva_cents
+        int total_cents
+        text kitchen_status
+    }
+    sale_items {
+        int id PK
+        int sale_id FK
+        text product_name
+        int unit_price_cents
+        int quantity
+        int line_total_cents
+    }
+    payments {
+        int id PK
+        int sale_id FK
+        text method
+        text status "aprobado | rechazado"
+        int change_cents
+        text card_last4
+    }
+    invoices {
+        int id PK
+        int number UK
+        int sale_id UK
+        text status "emitida | anulada"
+        text void_reason
+    }
+    inventory_movements {
+        int id PK
+        int supply_id FK
+        text type "ingreso, venta, anulacion, ajuste"
+        int quantity
+        int stock_after
+    }
+    promotions {
+        int id PK
+        int product_id FK
+        int discount_percent
+        text starts_on
+        text ends_on
+    }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Por qué se diseñó así
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Dinero en centavos (`INTEGER`)** y el IVA en puntos básicos (`1500` = 15 %): no hay errores de coma flotante. El cálculo de totales es una sola función (`src/lib/money.ts`) que usan tanto la caja como el servidor, con redondeo *half-up* en enteros.
+- **La venta guarda una copia** del nombre y del precio de cada línea (`sale_items`) y la tarifa de IVA usada: si mañana cambia el precio o el IVA, las facturas antiguas no cambian.
+- **Pagos separados de la venta**: una venta nace `pendiente` y puede tener varios intentos (`payments`). Un índice único parcial impide dos pagos aprobados para la misma venta.
+- **Factura 1 a 1 con la venta** (`sale_id UNIQUE`) y `number UNIQUE`: los números no se repiten. El siguiente número se calcula dentro de la misma transacción de escritura.
+- **Recetas como tabla puente** (`recipe_items`): cada producto declara qué insumos consume. El stock vendible de un producto se calcula como `MIN(stock / cantidad)` de su receta.
+- **Kardex** (`inventory_movements`) con el saldo después de cada movimiento: el stock de un insumo siempre es igual a la suma de sus movimientos. El script de datos lo verifica.
+- `CHECK (stock >= 0)` en la base como última barrera contra stock negativo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Una venta se guarda completa o no se guarda
 
-## Learn More
+`src/lib/sales.ts → paySale()` hace todo en **una transacción de escritura de Turso**:
 
-To learn more about Next.js, take a look at the following resources:
+1. Verifica que la venta siga `pendiente`.
+2. Simula el pago. Si es **rechazado**, guarda el intento y termina: la venta sigue pendiente, sin factura ni stock descontado.
+3. Si es **aprobado**: recalcula los insumos de la receta y comprueba el stock, inserta el pago, toma el siguiente número de factura, crea la factura, descuenta cada insumo con `UPDATE … WHERE stock >= ?` y registra el kardex, marca la venta `pagada` y suma puntos al cliente.
+4. Si cualquier paso falla, `ROLLBACK`: no queda venta sin pago, factura sin venta ni stock descontado de más.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`voidInvoice()` hace lo inverso, también en una transacción: anula la factura con su motivo, marca la venta `anulada` y devuelve al inventario exactamente lo que salió por esa venta.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Cómo ejecutarlo
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Requisitos: Node 20 o superior.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+cp .env.example .env.local     # completa las variables (ver abajo)
+npm run db:seed                # crea el esquema y carga los datos de demostración
+npm run dev                    # http://localhost:3000
+```
+
+Sin variables de entorno, la app usa un archivo SQLite local (`local.db`) y las imágenes de `/public`, útil para desarrollo.
+
+### Variables de entorno
+
+| Variable | Para qué |
+|---|---|
+| `TURSO_DATABASE_URL` | URL `libsql://…` de la base en Turso |
+| `TURSO_AUTH_TOKEN` | Token de la base |
+| `AUTH_SECRET` | Secreto para firmar las sesiones (32 caracteres aleatorios o más) |
+| `BLOB_READ_WRITE_TOKEN` | Token de Vercel Blob (lo crea Vercel al conectar un Blob store) |
+
+Los tokens se configuran en Vercel y **nunca** se suben al repositorio (`.env*.local` está en `.gitignore`).
+
+### Datos de demostración
+
+`npm run db:seed` (en `scripts/seed.ts`) **borra y vuelve a crear** todo:
+
+- 7 categorías, 45 productos con fotos reales del local (y SVG propios para sabores, conos y toppings), 46 insumos y las recetas.
+- 2 usuarios, 7 clientes ficticios (cédulas con dígito verificador válido), 3 promociones.
+- Unas 66 ventas de los últimos 7 días generadas **con el mismo flujo de la app** (crear pedido, pagar, facturar, descontar stock), incluidos pagos rechazados, una factura anulada y mermas, para que el panel tenga datos reales.
+
+Si `BLOB_READ_WRITE_TOKEN` está definido, el script sube las imágenes del catálogo a Vercel Blob.
+
+### Prueba sugerida para el jurado (unos 3 minutos)
+
+1. Abre `/` y revisa el sitio. Activa el modo oscuro con el botón del sol.
+2. Entra en `/login` como **cajero**. En **Punto de venta**, toca *Armar helado*: cono waffle, dos sabores y un topping. Agrega una *Copa Amor*, que tiene un 15 % de promoción automática.
+3. *Cobrar* → *Tarjeta* → `4000 0000 0000 0002`: queda **rechazado** y la venta sigue abierta. Cambia a *Efectivo* → $10: **aprobado**, con el vuelto.
+4. *Ver e imprimir*: factura con número secuencial y QR.
+5. En **Inventario → Historial de movimientos** aparecen las salidas de esa venta. En **Panel**, las cifras del día ya la incluyen.
+6. Entra como **admin**. En **Catálogo**, cambia el precio de un producto y comprueba que se refleja en la caja y en `/`.
+7. En **Facturas**, anula la factura con un motivo: el stock vuelve al inventario (movimiento «Anulación»).
+
+---
+
+## Estructura
+
+```
+db/schema.sql                 Esquema completo (tablas, CHECK, índices)
+scripts/seed.ts               Datos de demostración
+scripts/illustrations.ts      Ilustraciones SVG de sabores, conos y toppings
+scripts/media.sh              Optimización de fotos y videos del material de Rosinelda
+src/lib/db.ts                 Cliente Turso y helper de transacciones
+src/lib/sales.ts              Venta, pago simulado, factura, anulación (lógica central)
+src/lib/money.ts              Centavos, IVA y totales (compartido cliente/servidor)
+src/lib/queries.ts            Consultas de catálogo, promociones y helado del día
+src/proxy.ts                  Protección de rutas por sesión y rol
+src/app/api/**                Backend (rutas de API)
+src/app/app/**                Gestión (panel, caja, ventas, facturas, catálogo, inventario…)
+src/app/page.tsx              Sitio promocional público
+src/components/**             Interfaz: logo SVG, íconos, UI, gráficos, caja
+```
+
+---
+
+## Uso de inteligencia artificial
+
+El proyecto se desarrolló con **Claude Code** (modelo Claude Opus 5.5 de Anthropic) como asistente de programación, con la persona participante revisando y dirigiendo cada paso:
+
+- **Análisis del material**: lectura de las bases de la VibeThon y del manual de marca de Rosinelda (colores, tipografías, logo), clasificación de las fotos y videos del local.
+- **Diseño de la base de datos**: propuesta del esquema y de la estrategia transaccional (venta pendiente → pago → factura → stock), discutida y ajustada.
+- **Generación de código**: rutas de API, lógica de ventas, interfaz y script de datos.
+- **Multimedia**: optimización con `ffmpeg` de ~1,2 GB de fotos y videos a ~15 MB para la web.
+- **Verificación**: consultas de consistencia (stock = suma del kardex; cada venta pagada con exactamente un pago aprobado y una factura), pruebas del flujo completo contra la API y la interfaz con un navegador automatizado, y capturas en escritorio, celular y modo oscuro.
+
+Todos los datos del local (precios, dirección, teléfonos, RUC, clientes) son **ficticios**, creados para la demostración. Las fotografías y videos de producto son material de Rosinelda entregado para el reto.
