@@ -4,24 +4,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
 import { api, useApi, clearApiCache } from "@/lib/client";
 import type { Session } from "@/lib/session";
-import { Icon, type IconName } from "@/components/Icon";
+import { Icon } from "@/components/Icon";
 import { Logo, Swirl } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Skeleton, ToastProvider } from "@/components/ui";
 import { SessionCtx } from "./session";
+import { SECTIONS, sectionFor } from "./sections";
 
-const NAV: { href: string; label: string; icon: IconName; admin?: boolean }[] = [
-  { href: "/app", label: "Panel", icon: "chart" },
-  { href: "/app/pos", label: "Punto de venta", icon: "pos" },
-  { href: "/app/cocina", label: "Cocina", icon: "chef" },
-  { href: "/app/ventas", label: "Ventas", icon: "layers" },
-  { href: "/app/facturas", label: "Facturas", icon: "receipt" },
-  { href: "/app/catalogo", label: "Catálogo", icon: "icecream" },
-  { href: "/app/inventario", label: "Inventario", icon: "box" },
-  { href: "/app/clientes", label: "Clientes", icon: "users" },
-  { href: "/app/promociones", label: "Promociones", icon: "tag", admin: true },
-  { href: "/app/ajustes", label: "Ajustes", icon: "settings", admin: true },
-];
+const NAV = SECTIONS;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,12 +36,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const items = NAV.filter((n) => !n.admin || user?.role === "admin");
   const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
   const isPos = pathname.startsWith("/app/pos");
+  const sec = sectionFor(pathname);
   const mini = collapsed || isPos; // en la caja se gana espacio para productos y pedido
 
   return (
     <SessionCtx.Provider value={user}>
       <ToastProvider>
-        <div className="flex min-h-dvh">
+        <div className="flex min-h-dvh" style={{ "--sec": sec.color } as React.CSSProperties}>
           {/* Fondo del menú móvil */}
           <div
             onClick={() => setOpen(false)}
@@ -59,16 +50,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
           {/* Menú lateral animado */}
           <aside
-            className={`no-print fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-surface transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]
+            className={`side-choco no-print fixed inset-y-0 left-0 z-50 flex flex-col text-crema transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]
               ${open ? "translate-x-0" : "-translate-x-full"} w-72 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${mini ? "lg:w-[76px]" : "lg:w-64"}`}
             aria-label="Menú principal"
           >
             <div className="flex h-16 items-center justify-between gap-2 px-4">
               <Link prefetch={false} href="/app" className="h-10 overflow-hidden" aria-label="Inicio">
                 {mini ? <Swirl className="hidden h-10 lg:block" /> : null}
-                <Logo className={`h-10 ${mini ? "lg:hidden" : ""}`} />
+                <Logo light className={`h-10 ${mini ? "lg:hidden" : ""}`} />
               </Link>
-              <button onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Cerrar menú">
+              <button onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-white/10 lg:hidden" aria-label="Cerrar menú">
                 <Icon name="x" />
               </button>
             </div>
@@ -80,34 +71,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={n.href}
                     href={n.href}
                     title={mini ? n.label : undefined}
-                    style={{ animationDelay: `${i * 35}ms` }}
-                    className={`group relative flex h-11 animate-rise items-center gap-3 rounded-xl px-3 font-brand text-[15px] transition
-                      ${active ? "bg-accent/10 text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
+                    style={{ animationDelay: `${i * 35}ms`, "--c": n.color } as React.CSSProperties}
+                    className={`group relative flex h-11 animate-rise items-center gap-3 rounded-2xl px-2 font-brand text-[15px] transition duration-200
+                      ${active ? "bg-crema text-cafe shadow-[0_6px_16px_-8px_rgb(0_0_0/.5)]" : "text-crema/75 hover:translate-x-0.5 hover:bg-white/10 hover:text-crema"}`}
                   >
-                    <span className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent transition-all duration-300 ${active ? "opacity-100" : "scale-y-0 opacity-0"}`} />
-                    <Icon name={n.icon} className="size-5 shrink-0 transition-transform group-hover:scale-110" />
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-xl transition duration-300 group-hover:rotate-[-8deg] group-hover:scale-110 ${active ? "text-white" : ""}`}
+                      style={{ background: active ? "var(--c)" : "color-mix(in oklab, var(--c) 30%, transparent)" }}
+                    >
+                      <Icon name={n.icon} className="size-[18px]" />
+                    </span>
                     <span className={`truncate transition-opacity ${mini ? "lg:pointer-events-none lg:opacity-0" : ""}`}>{n.label}</span>
+                    {active && <span className={`ml-auto size-2 rounded-full ${mini ? "lg:hidden" : ""}`} style={{ background: "var(--c)" }} />}
                   </Link>
                 );
               })}
             </nav>
-            <div className="border-t border-line p-3">
+            <div className="border-t border-white/10 p-3">
               {user ? (
                 <div className={`mb-2 flex items-center gap-3 rounded-xl px-2 py-2 ${mini ? "lg:justify-center" : ""}`}>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-brand text-primary-ink">{user.name.charAt(0)}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-rosa font-brand text-white ring-2 ring-crema/30">{user.name.charAt(0)}</span>
                   <span className={`min-w-0 ${mini ? "lg:hidden" : ""}`}>
                     <span className="block truncate text-sm font-semibold">{user.name}</span>
-                    <span className="block text-xs capitalize text-muted">{user.role === "admin" ? "Administrador" : "Cajero"}</span>
+                    <span className="block text-xs capitalize text-crema/60">{user.role === "admin" ? "Administrador" : "Cajero"}</span>
                   </span>
                 </div>
               ) : (
-                <Skeleton className="mb-2 h-12" />
+                <Skeleton className="mb-2 h-12 opacity-30" />
               )}
-              <button onClick={logout} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-danger/10 hover:text-danger">
+              <button onClick={logout} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-crema/70 hover:bg-white/10 hover:text-white">
                 <Icon name="logout" />
                 <span className={mini ? "lg:hidden" : ""}>Cerrar sesión</span>
               </button>
-              <button onClick={toggleCollapse} className={`mt-1 h-10 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-surface-2 ${isPos ? "hidden" : "hidden lg:flex"}`} aria-label="Contraer menú">
+              <button onClick={toggleCollapse} className={`mt-1 h-10 w-full items-center gap-3 rounded-xl px-3 text-crema/70 hover:bg-white/10 ${isPos ? "hidden" : "hidden lg:flex"}`} aria-label="Contraer menú">
                 <Icon name={collapsed ? "chevronRight" : "chevronLeft"} />
                 <span className={mini ? "lg:hidden" : ""}>Contraer</span>
               </button>
@@ -119,8 +115,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Abrir menú">
                 <Icon name="menu" />
               </button>
-              <p className="truncate font-brand text-muted">
-                {items.find((n) => isActive(n.href))?.label ?? "Rosinelda"}
+              <span key={sec.href} className="grid size-9 shrink-0 animate-pop place-items-center rounded-xl text-white shadow-sm" style={{ background: sec.color }}>
+                <Icon name={sec.icon} className="size-[18px]" />
+              </span>
+              <p className="min-w-0 truncate font-brand">
+                {sec.label}
+                <span className="ml-2 hidden text-xs font-normal text-muted sm:inline">sabor {sec.flavor.toLowerCase()}</span>
               </p>
               <div className="ml-auto flex items-center gap-2">
                 <Link prefetch={false} href="/" target="_blank" className="hidden h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm hover:bg-surface-2 sm:flex">

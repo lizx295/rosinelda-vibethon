@@ -171,6 +171,20 @@ main table tbody tr:hover { background-color: color-mix(in oklab, var(--accent, 
 .mascot-blink { animation: mascot-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 @media (prefers-reduced-motion: reduce) { .mascot-idle, .mascot-jump, .mascot-blink { animation: none; } }
+/* Menú lateral de chocolate con chispitas y un chorreado en el borde */
+.side-choco {
+  background:
+    radial-gradient(circle at 20% 15%, rgb(232 31 118 / .55) 0 2px, transparent 3px) 0 0 / 60px 60px,
+    radial-gradient(circle at 70% 60%, rgb(245 194 66 / .5) 0 2px, transparent 3px) 0 0 / 70px 70px,
+    radial-gradient(circle at 40% 85%, rgb(113 199 226 / .5) 0 2px, transparent 3px) 0 0 / 80px 80px,
+    linear-gradient(180deg, #5c300d, #3e1f08 70%, #2f1705);
+}
+.side-choco::after {
+  content: ""; position: absolute; top: 0; right: -10px; bottom: 0; width: 10px; pointer-events: none;
+  background: radial-gradient(10px 16px at 0 50%, #3e1f08 98%, transparent) 0 0 / 10px 46px repeat-y;
+  opacity: .9;
+}
+@media (max-width: 1023px) { .side-choco::after { display: none; } }
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }

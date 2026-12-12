@@ -51,7 +51,7 @@ export function Card({ className = "", children, ...rest }: React.HTMLAttributes
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-6 flex animate-rise flex-wrap items-end justify-between gap-3">
-      <div className="border-l-[5px] border-rosa pl-3">
+      <div className="border-l-[5px] pl-3" style={{ borderColor: "var(--sec, var(--accent))" }}>
         <h1 className="font-display text-3xl font-semibold tracking-tight text-primary md:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
       </div>
