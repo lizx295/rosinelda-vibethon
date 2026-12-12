@@ -129,6 +129,11 @@
 main table tbody tr { transition: background-color 0.2s; }
 main table tbody tr:hover { background-color: color-mix(in oklab, var(--accent, #e81f76) 5%, transparent); }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+.dash-blob { animation: dash-blob 12s ease-in-out infinite alternate; }
+@keyframes dash-blob { to { transform: translate(-30px, 20px) scale(1.15); } }
+.donut-seg { animation: donut 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes donut { from { stroke-dasharray: 0 400; } }
+@media (prefers-reduced-motion: reduce) { .dash-blob, .donut-seg { animation: none; } }
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
