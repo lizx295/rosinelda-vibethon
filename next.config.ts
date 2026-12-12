@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // Oculta el indicador flotante de Next.js (solo aparece en desarrollo)
   devIndicators: false,
+  experimental: {
+    // En desarrollo, React manda su información de depuración por un canal aparte.
+    // Si ese canal llega desfasado, la navegación del panel falla con
+    // "chunk.reason.enqueueModel is not a function". Producción no usa este canal.
+    reactDebugChannel: false,
+  },
   images: {
     // Fotos de producto en Vercel Blob: se sirven redimensionadas y en AVIF/WebP desde el caché de Vercel
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
