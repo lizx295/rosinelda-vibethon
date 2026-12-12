@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { api, useApi, clearApiCache } from "@/lib/client";
 import type { Session } from "@/lib/session";
 import { Icon, type IconName } from "@/components/Icon";
@@ -129,7 +129,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <ThemeToggle />
               </div>
             </header>
-            <main key={pathname} className={`page-enter app-bg min-w-0 flex-1 ${isPos ? "p-0" : "p-4 md:p-8"}`}>{children}</main>
+            <main className={`app-bg min-w-0 flex-1 ${isPos ? "p-0" : "p-4 md:p-8"}`}>
+              {/* Cada pantalla entra deslizándose y la anterior se desvanece (View Transitions) */}
+              <ViewTransition key={pathname} enter="page-in" exit="page-out" default="none">
+                <div>{children}</div>
+              </ViewTransition>
+            </main>
           </div>
         </div>
       </ToastProvider>
