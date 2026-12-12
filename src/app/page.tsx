@@ -159,7 +159,7 @@ async function LiveSections() {
           </div>
           <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-8 px-5 pb-10 pt-2 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
             {favorites.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="reveal-zoom">
                 <a href="#catalogo" className="group flex flex-col items-center gap-3 text-center">
                   <span className="relative block aspect-square w-full max-w-[200px] overflow-hidden rounded-full border-[6px] border-surface shadow-xl transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-2xl">
                     <Photo src={p.image_url} alt="" fill sizes="(min-width: 1024px) 180px, (min-width: 640px) 30vw, 45vw" className="object-cover transition duration-700 group-hover:scale-110" />
@@ -178,7 +178,7 @@ async function LiveSections() {
         {promos.length ? (
           <div className="grid gap-6 md:grid-cols-3">
             {promos.map((p, i) => (
-              <article key={p.id} className="group relative isolate flex aspect-[4/5] animate-rise flex-col overflow-hidden rounded-[2rem] text-white shadow-soft" style={{ animationDelay: `${i * 80}ms` }}>
+              <article key={p.id} className="reveal group relative isolate flex aspect-[4/5] flex-col overflow-hidden rounded-[2rem] text-white shadow-soft" style={{ animationDelay: `${i * 80}ms` }}>
                 <Photo src={p.image_url ?? "/media/fotos/copa-rosinelda.jpg"} fill sizes="(min-width: 768px) 33vw, 100vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-transparent to-black/65" />
                 <NaturalRibbon className="absolute right-5 top-0 h-16 drop-shadow-md" />
@@ -230,7 +230,7 @@ async function LiveSections() {
             ))}
           </ul>
         </div>
-        <div className="relative mx-auto aspect-square w-full max-w-md">
+        <div className="reveal-zoom relative mx-auto aspect-square w-full max-w-md">
           <div className="absolute left-0 top-0 aspect-square w-[58%] overflow-hidden rounded-full border-[6px] border-surface shadow-xl">
             <Photo src="/media/fotos/waffles.jpg" alt="Waffles con helado y frutas" fill sizes="(min-width: 768px) 260px, 58vw" className="object-cover" />
           </div>

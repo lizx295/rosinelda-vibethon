@@ -19,7 +19,7 @@ export function NaturalRibbon({ className = "" }: { className?: string }) {
 /** Título de sección como en los artes: barra rosada vertical a la izquierda. */
 export function BrandTitle({ eyebrow, title, children, light = false }: { eyebrow?: string; title: string; children?: React.ReactNode; light?: boolean }) {
   return (
-    <div className="mb-10 max-w-2xl">
+    <div className="reveal-left mb-10 max-w-2xl">
       {eyebrow && <p className={`mb-3 font-brand text-sm uppercase tracking-[0.22em] ${light ? "text-amarillo" : "text-accent"}`}>{eyebrow}</p>}
       <h2 className={`border-l-[5px] border-rosa pl-4 font-display text-4xl font-semibold leading-[1.05] md:text-5xl ${light ? "text-crema" : "text-primary"}`}>{title}</h2>
       {children && <p className={`mt-4 text-lg ${light ? "text-crema/80" : "text-muted"}`}>{children}</p>}

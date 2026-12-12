@@ -39,7 +39,7 @@ function Card({ p, i }: { p: PublicProduct; i: number }) {
 
   return (
     <article
-      className="group relative flex animate-rise flex-col overflow-hidden rounded-[1.75rem] border border-line bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+      className="reveal group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-line bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
       style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
       onMouseEnter={() => matchMedia("(hover: hover)").matches && play()}
       onMouseLeave={() => matchMedia("(hover: hover)").matches && stop()}

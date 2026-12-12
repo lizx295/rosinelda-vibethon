@@ -185,6 +185,18 @@ main table tbody tr:hover { background-color: color-mix(in oklab, var(--accent, 
   opacity: .9;
 }
 @media (max-width: 1023px) { .side-choco::after { display: none; } }
+/* Aparición al hacer scroll (scroll-driven animations; sin soporte, el contenido se ve normal) */
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  .reveal-zoom { animation: reveal-zoom linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  .reveal-left { animation: reveal-left linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(40px); } }
+@keyframes reveal-zoom { from { opacity: 0; transform: scale(0.85) rotate(-4deg); } }
+@keyframes reveal-left { from { opacity: 0; transform: translateX(-40px); } }
+@media (prefers-reduced-motion: reduce) { .reveal, .reveal-zoom, .reveal-left { animation: none; } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
