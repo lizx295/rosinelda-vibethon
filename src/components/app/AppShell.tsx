@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Menú principal"
           >
             <div className="flex h-16 items-center justify-between gap-2 px-4">
-              <Link href="/app" className="h-10 overflow-hidden" aria-label="Inicio">
+              <Link prefetch={false} href="/app" className="h-10 overflow-hidden" aria-label="Inicio">
                 {mini ? <Swirl className="hidden h-10 lg:block" /> : null}
                 <Logo className={`h-10 ${mini ? "lg:hidden" : ""}`} />
               </Link>
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {items.map((n, i) => {
                 const active = isActive(n.href);
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={n.href}
                     href={n.href}
                     title={mini ? n.label : undefined}
@@ -123,13 +123,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {items.find((n) => isActive(n.href))?.label ?? "Rosinelda"}
               </p>
               <div className="ml-auto flex items-center gap-2">
-                <Link href="/" target="_blank" className="hidden h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm hover:bg-surface-2 sm:flex">
+                <Link prefetch={false} href="/" target="_blank" className="hidden h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm hover:bg-surface-2 sm:flex">
                   <Icon name="eye" className="size-4" /> Ver sitio público
                 </Link>
                 <ThemeToggle />
               </div>
             </header>
-            <main className={`flex-1 ${isPos ? "p-0" : "p-4 md:p-8"}`}>{children}</main>
+            <main key={pathname} className={`page-enter app-bg min-w-0 flex-1 ${isPos ? "p-0" : "p-4 md:p-8"}`}>{children}</main>
           </div>
         </div>
       </ToastProvider>

@@ -23,12 +23,25 @@ function rng(seed: number) {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-function scoopPath(cx: number, cy: number, r: number) {
-  // Cúpula redonda con el borde inferior en ondas, como una bola servida con cuchara
-  const n = 6;
-  const w = (2 * r) / n;
-  let d = `M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`;
-  for (let i = 0; i < n; i++) d += ` a${w / 2} ${w / 2.2} 0 0 1 ${-w} 0`;
+/** Contorno de bola servida con cuchara: casi esférica, con la base rugosa donde se raspó. */
+function scoopPath(cx: number, cy: number, r: number, seed: number) {
+  const rand = rng(seed * 97 + 13);
+  const n = 34;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2; // 0 = derecha, PI/2 = abajo
+    const bottom = Math.max(0, Math.sin(a)); // 1 en la base, 0 arriba
+    const rough = bottom > 0.45 ? (rand() - 0.35) * 0.16 * bottom : (rand() - 0.5) * 0.035;
+    const rr = r * (1 + rough) * (1 - bottom * 0.1);
+    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.94] as const;
+  });
+  // Curva suave que pasa por todos los puntos (Catmull-Rom → Bézier)
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
   return d + "Z";
 }
 
@@ -97,13 +110,45 @@ function Base({ slug }: { slug: string | null }) {
   );
 }
 
-function Scoop({ cx, cy, color }: { cx: number; cy: number; color: string | null }) {
+function Scoop({ cx, cy, color, seed, shadow }: { cx: number; cy: number; color: string | null; seed: number; shadow?: boolean }) {
   const fill = color ?? "#f6e7b8";
+  const id = `ic-s${seed}`;
+  const rand = rng(seed * 31 + 7);
+  const d = scoopPath(cx, cy, R, seed);
   return (
     <g className="ic-pop" style={{ transformOrigin: `${cx}px ${cy + R}px` }}>
-      <path d={scoopPath(cx, cy, R)} fill={fill} stroke={shade(fill, 0.62)} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d={`M${cx - R * 0.8} ${cy + 2} Q${cx} ${cy + R * 0.38} ${cx + R * 0.8} ${cy + 2}`} fill="none" stroke={shade(fill, 0.8)} strokeWidth="3" opacity=".55" strokeLinecap="round" />
-      <ellipse cx={cx - R * 0.42} cy={cy - R * 0.5} rx={R * 0.28} ry={R * 0.13} fill="#fff" opacity=".5" transform={`rotate(-32 ${cx - R * 0.42} ${cy - R * 0.5})`} />
+      <defs>
+        <radialGradient id={`${id}-g`} cx="0.36" cy="0.3" r="0.78">
+          <stop offset="0" stopColor={shade(fill, 1.16)} />
+          <stop offset="0.55" stopColor={fill} />
+          <stop offset="1" stopColor={shade(fill, 0.68)} />
+        </radialGradient>
+        <clipPath id={`${id}-c`}>
+          <path d={d} />
+        </clipPath>
+      </defs>
+      {/* sombra que la bola proyecta sobre lo que tiene debajo */}
+      {shadow && <ellipse cx={cx + 2} cy={cy + R * 0.86} rx={R * 0.92} ry={R * 0.2} fill="rgb(40 20 8 / .22)" />}
+      <path d={d} fill={`url(#${id}-g)`} />
+      <g clipPath={`url(#${id}-c)`}>
+        {/* textura cremosa: pequeños surcos y burbujas como helado recién servido */}
+        {Array.from({ length: 14 }, (_, i) => {
+          const a = rand() * Math.PI * 2;
+          const dist = R * Math.sqrt(rand()) * 0.85;
+          const x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
+          const len = 4 + rand() * 7;
+          return <path key={`s${i}`} d={`M${x} ${y} q${len / 2} ${-2 - rand() * 2} ${len} 0`} fill="none" stroke={shade(fill, 0.8)} strokeWidth="1.3" strokeLinecap="round" opacity=".5" />;
+        })}
+        {Array.from({ length: 9 }, (_, i) => (
+          <circle key={`b${i}`} cx={cx + (rand() - 0.5) * R * 1.5} cy={cy + (rand() - 0.3) * R * 1.2} r={0.8 + rand() * 1.3} fill={shade(fill, 0.72)} opacity=".45" />
+        ))}
+        {/* base rugosa más oscura donde la cuchara raspó */}
+        <path d={`M${cx - R * 1.2} ${cy + R * 0.55} Q${cx} ${cy + R * 0.95} ${cx + R * 1.2} ${cy + R * 0.55} V${cy + R * 1.3} H${cx - R * 1.2}Z`} fill={shade(fill, 0.78)} opacity=".55" />
+        {/* brillo principal y reflejo suave */}
+        <ellipse cx={cx - R * 0.38} cy={cy - R * 0.48} rx={R * 0.34} ry={R * 0.17} fill="#fff" opacity=".5" transform={`rotate(-30 ${cx - R * 0.38} ${cy - R * 0.48})`} />
+        <circle cx={cx - R * 0.12} cy={cy - R * 0.66} r={R * 0.06} fill="#fff" opacity=".7" />
+      </g>
+      <path d={d} fill="none" stroke={shade(fill, 0.55)} strokeWidth="1.4" opacity=".7" />
     </g>
   );
 }
@@ -228,7 +273,7 @@ export function IceCreamPreview({ base, flavors, toppings, className = "" }: { b
       {has("top-barquillo") && flavors.length > 0 && <Wafers cx={top.cx} cy={top.cy} />}
       <Base slug={baseSlug} />
       {flavors.map((f, i) => (
-        <Scoop key={`${i}-${f.id}`} cx={centers[i].cx} cy={centers[i].cy} color={f.color} />
+        <Scoop key={`${i}-${f.id}`} cx={centers[i].cx} cy={centers[i].cy} color={f.color} seed={i * 50 + f.id} shadow={i > 0} />
       ))}
       {flavors.length > 0 && (
         <>

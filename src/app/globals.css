@@ -80,6 +80,8 @@
   --shadow-soft: var(--shadow);
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  --animate-shake: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
 }
 
 @keyframes rise {
@@ -94,6 +96,39 @@
 .ic-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ic-draw 0.6s ease-out forwards; }
 @keyframes ic-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .ic-pop, .ic-draw path { animation: none; stroke-dashoffset: 0; } }
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+@keyframes wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.confetti { animation: confetti 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+@keyframes confetti {
+  0% { transform: translateY(-10px) rotate(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(110px) rotate(540deg); opacity: 0; }
+}
+.card-shine { background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.22) 45%, transparent 60%); background-size: 250% 100%; animation: card-shine 3.5s ease-in-out infinite; }
+@keyframes card-shine { 0% { background-position: 130% 0; } 60%, 100% { background-position: -40% 0; } }
+.qr-scan { animation: qr-scan 2.2s ease-in-out infinite alternate; }
+@keyframes qr-scan { from { top: 8px; } to { top: calc(100% - 10px); } }
+@media (prefers-reduced-motion: reduce) { .confetti, .card-shine, .qr-scan { animation: none; } }
+/* Comandas de cocina: papel con borde inferior dentado y una leve inclinación */
+.ticket { transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
+.ticket:hover { transform: rotate(0) translateY(-2px); }
+.ticket-paper { -webkit-mask: radial-gradient(7px at 50% 100%, #0000 98%, #000) 50% / 14px 100%; mask: radial-gradient(7px at 50% 100%, #0000 98%, #000) 50% / 14px 100%; }
+/* Entrada suave de cada pantalla del panel */
+.page-enter { animation: page-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+/* Fondo del panel: manchas suaves de fresa y vainilla */
+.app-bg { background:
+  radial-gradient(40rem 24rem at 100% 0%, color-mix(in oklab, var(--color-rosa, #e81f76) 7%, transparent), transparent 70%),
+  radial-gradient(36rem 26rem at 0% 100%, color-mix(in oklab, #f5c242 9%, transparent), transparent 70%); }
+/* Filas de tablas que se iluminan al pasar */
+main table tbody tr { transition: background-color 0.2s; }
+main table tbody tr:hover { background-color: color-mix(in oklab, var(--accent, #e81f76) 5%, transparent); }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }

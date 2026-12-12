@@ -63,7 +63,7 @@ export default function InvoicePage() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="no-print mb-4 flex flex-wrap items-center gap-2">
-        <Link href="/app/facturas" className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-muted hover:bg-surface-2">
+        <Link prefetch={false} href="/app/facturas" className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-muted hover:bg-surface-2">
           <Icon name="arrowLeft" className="size-4" /> Facturas
         </Link>
         <div className="ml-auto flex gap-2">

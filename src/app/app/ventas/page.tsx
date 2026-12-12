@@ -135,7 +135,7 @@ function SaleDetail({ d, onPay, onCancel }: { d: Detail; onPay: () => void; onCa
             </>
           )}
           {s.invoice_id && (
-            <Link href={`/app/facturas/${s.invoice_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-line px-3 font-brand text-sm hover:bg-surface-2">
+            <Link prefetch={false} href={`/app/facturas/${s.invoice_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-line px-3 font-brand text-sm hover:bg-surface-2">
               <Icon name="receipt" className="size-4" /> Factura {String(s.invoice_number).padStart(9, "0")}
             </Link>
           )}

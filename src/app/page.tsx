@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Hero } from "@/components/site/Hero";
 import { Catalog } from "@/components/site/Catalog";
+import { ShareLocation } from "@/components/site/ShareLocation";
 import { BrandTitle, CoffeeWall, Drip, NaturalRibbon, OutlineWord, SaborearPill } from "@/components/site/Brand";
 import { Photo } from "@/components/Photo";
 
@@ -278,16 +279,7 @@ async function LiveSections() {
               <a href={mapsDir(s)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-rosa px-6 font-brand text-white transition hover:brightness-110">
                 <Icon name="pin" className="size-5" /> Cómo llegar
               </a>
-              {wa && (
-                <a
-                  href={`https://wa.me/${wa}?text=${encodeURIComponent("Hola Rosinelda, quisiera hacer un pedido.")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glass glass-interactive inline-flex h-12 items-center gap-2 rounded-full px-6 font-brand"
-                >
-                  <Icon name="whatsapp" className="size-5" /> Pedir por WhatsApp
-                </a>
-              )}
+              <ShareLocation url={mapsPlace(s)} address={s.store_address ?? "Ibarra, Ecuador"} />
             </div>
           </div>
         </div>

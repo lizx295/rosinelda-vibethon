@@ -42,7 +42,7 @@ export function Spinner({ className = "size-4" }: { className?: string }) {
 /* ---------------- Contenedores ---------------- */
 export function Card({ className = "", children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...rest} className={`rounded-2xl border border-line bg-surface shadow-soft ${className}`}>
+    <div {...rest} className={`animate-rise rounded-2xl border border-line bg-surface shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-[0_10px_30px_-12px_rgb(92_48_13/.28)] ${className}`}>
       {children}
     </div>
   );
@@ -50,8 +50,8 @@ export function Card({ className = "", children, ...rest }: React.HTMLAttributes
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <div className="mb-6 flex animate-rise flex-wrap items-end justify-between gap-3">
+      <div className="border-l-[5px] border-rosa pl-3">
         <h1 className="font-display text-3xl font-semibold tracking-tight text-primary md:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
       </div>

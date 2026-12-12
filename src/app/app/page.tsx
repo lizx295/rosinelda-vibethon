@@ -71,7 +71,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2">
             <label className="sr-only" htmlFor="dash-date">Fecha</label>
             <Input id="dash-date" type="date" value={date || data?.today || ""} max={data?.today} onChange={(e) => setDate(e.target.value)} className="h-10 w-44 py-0" />
-            <Link href="/app/pos" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 font-brand text-white shadow-soft hover:brightness-110">
+            <Link prefetch={false} href="/app/pos" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 font-brand text-white shadow-soft hover:brightness-110">
               <Icon name="plus" className="size-4" /> Nueva venta
             </Link>
           </div>
@@ -166,7 +166,7 @@ export default function DashboardPage() {
             <Card className="p-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-semibold text-primary">Stock bajo</h2>
-                <Link href="/app/inventario" className="text-sm text-accent hover:underline">Inventario</Link>
+                <Link prefetch={false} href="/app/inventario" className="text-sm text-accent hover:underline">Inventario</Link>
               </div>
               <p className="mb-4 text-sm text-muted">Insumos en o bajo su mínimo, con sugerencia de reposición</p>
               {data.lowStock.length ? (
