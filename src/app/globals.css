@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* El modo oscuro lo decide el botón de tema (data-theme), no el sistema operativo */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
  * Identidad de Rosinelda · Vibe Pack (carpeta oficial "Rosinelda": manual de marca y artes)
@@ -159,6 +161,16 @@ main table tbody tr:hover { background-color: color-mix(in oklab, var(--accent, 
 .loader-dots span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes loader-dot { 0%, 80%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .loader-scoop, .loader-cone, .loader-dots span { animation: none; } }
+/* Login */
+.login-bg { background: radial-gradient(60rem 40rem at 10% 0%, #ffe1ee, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, #fff1c9, transparent 60%), #fff8f1; }
+[data-theme="dark"] .login-bg { background: radial-gradient(60rem 40rem at 10% 0%, rgb(232 31 118 / .18), transparent 60%), radial-gradient(50rem 40rem at 100% 100%, rgb(245 194 66 / .1), transparent 60%), var(--bg); }
+.mascot-idle { animation: mascot-idle 3s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes mascot-idle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-3px); } }
+.mascot-jump { animation: mascot-jump 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) infinite alternate; }
+@keyframes mascot-jump { to { transform: translateY(-10px) scale(1.04); } }
+.mascot-blink { animation: mascot-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { .mascot-idle, .mascot-jump, .mascot-blink { animation: none; } }
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
