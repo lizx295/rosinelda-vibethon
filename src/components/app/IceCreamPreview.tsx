@@ -47,7 +47,8 @@ function scoopPath(cx: number, cy: number, r: number, seed: number) {
 
 function scoopCenters(n: number, base: string | null) {
   const offs = [0, 6, -5];
-  const first = base === "canasta" ? RIM - 12 : base === "vaso" ? RIM - 10 : RIM - 16;
+  // La bola de abajo asoma por encima del borde del recipiente y el resto queda dentro
+  const first = base === "canasta" ? 116 : base === "vaso" ? 118 : 124;
   return Array.from({ length: n }, (_, i) => ({ cx: W / 2 + offs[i], cy: first - i * (R * 0.8) }));
 }
 
@@ -277,10 +278,11 @@ export function IceCreamPreview({ base, flavors, toppings, className = "" }: { b
       <ellipse cx="100" cy={baseSlug === "canasta" ? 216 : 254} rx="46" ry="5" fill="rgb(0 0 0 / .12)" />
       {/* Los barquillos van detrás de la bola de arriba, como clavados */}
       {has("top-barquillo") && flavors.length > 0 && <Wafers cx={top.cx} cy={top.cy} />}
-      <Base slug={baseSlug} />
       {flavors.map((f, i) => (
         <Scoop key={`${i}-${f.id}`} cx={centers[i].cx} cy={centers[i].cy} color={f.color} seed={i * 50 + f.id} above={centers[i + 1]} />
       ))}
+      {/* El recipiente va delante: la bola de abajo queda dentro, tapada por el borde */}
+      <Base slug={baseSlug} />
       {flavors.length > 0 && (
         <>
           {has("top-chocolate") && <Sauce cx={top.cx} cy={top.cy} color="#4a230c" seed={5} />}
