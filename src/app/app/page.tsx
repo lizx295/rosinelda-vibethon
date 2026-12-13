@@ -78,11 +78,11 @@ function PaymentDonut({ data }: { data: { method: string; n: number; total: numb
   const R = 54, C = 2 * Math.PI * R;
   const segs = data.map((m, i) => ({ m, len: (Number(m.total) / sum) * C, off: data.slice(0, i).reduce((a, x) => a + (Number(x.total) / sum) * C, 0) }));
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
-      <svg viewBox="0 0 140 140" className="size-40 shrink-0 -rotate-90" role="img" aria-label="Reparto de cobros por forma de pago">
+    <div className="flex flex-col items-center gap-5">
+      <svg viewBox="0 0 140 140" className="size-36 shrink-0 -rotate-90" role="img" aria-label="Reparto de cobros por forma de pago">
         <circle cx="70" cy="70" r={R} fill="none" stroke="var(--surface-2)" strokeWidth="22" />
         {segs.map(({ m, len, off }) => (
-          <circle key={m.method} cx="70" cy="70" r={R} fill="none" stroke={colors[m.method] ?? "#999"} strokeWidth="22" strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-off} className="donut-seg">
+          <circle key={m.method} cx="70" cy="70" r={R} fill="none" stroke={colors[m.method] ?? "#999"} strokeWidth="22" strokeDasharray={`${Math.max(0, len - (segs.length > 1 ? 2 : 0))} ${C}`} strokeDashoffset={-off} className="donut-seg">
             <title>{`${METHOD[m.method]?.label ?? m.method}: ${formatMoney(Number(m.total))}`}</title>
           </circle>
         ))}
@@ -91,14 +91,17 @@ function PaymentDonut({ data }: { data: { method: string; n: number; total: numb
       </svg>
       <ul className="w-full space-y-2">
         {data.map((m) => (
-          <li key={m.method} className="flex items-center gap-3 rounded-xl bg-surface-2/70 px-3 py-2">
+          <li key={m.method} className="flex min-w-0 items-center gap-3 rounded-xl bg-surface-2/70 px-3 py-2">
             <span className="size-3 shrink-0 rounded-full" style={{ background: colors[m.method] }} />
-            <Icon name={METHOD[m.method]?.icon ?? "cash"} className="size-4 text-muted" />
-            <span className="flex-1 font-brand">{METHOD[m.method]?.label ?? m.method}</span>
-            <span className="text-right">
-              <span className="tabular block font-brand">{formatMoney(Number(m.total))}</span>
-              <span className="tabular text-xs text-muted">{Math.round((Number(m.total) / sum) * 100)} % · {m.n} pagos</span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-1.5 break-words font-brand leading-tight">
+                <Icon name={METHOD[m.method]?.icon ?? "cash"} className="size-4 shrink-0 text-muted" /> {METHOD[m.method]?.label ?? m.method}
+              </span>
+              <span className="tabular block text-xs text-muted">
+                {Math.round((Number(m.total) / sum) * 100)} % · {m.n} {Number(m.n) === 1 ? "pago" : "pagos"}
+              </span>
             </span>
+            <span className="tabular shrink-0 font-brand">{formatMoney(Number(m.total))}</span>
           </li>
         ))}
       </ul>
