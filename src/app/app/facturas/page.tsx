@@ -40,7 +40,7 @@ export default function InvoicesPage() {
           <ul className="divide-y divide-line">
             {data.invoices.map((i) => (
               <li key={i.id}>
-                <Link href={`/app/facturas/${i.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-surface-2/60">
+                <Link prefetch={false} href={`/app/facturas/${i.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-surface-2/60">
                   <span className="tabular w-44 font-brand">{invoiceNumber(i.number)}</span>
                   <span className="min-w-40 flex-1">
                     <span className="block truncate">{i.customer_name}</span>

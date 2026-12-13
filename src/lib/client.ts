@@ -30,20 +30,42 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
 }
 
 /** Carga datos con estados de carga, error y recarga. */
+/**
+ * Caché en memoria del navegador (stale-while-revalidate): al volver a una pantalla
+ * se muestran al instante los últimos datos y se actualizan en segundo plano.
+ */
+const cache = new Map<string, unknown>();
+/** Vacía el caché (al cerrar sesión, para no mostrar datos de otra persona). */
+export function clearApiCache() {
+  cache.clear();
+}
+
 export function useApi<T>(url: string | null, { refreshMs }: { refreshMs?: number } = {}) {
-  const [data, setData] = useState<T | null>(null);
+  const [data, setDataState] = useState<T | null>(() => (url ? ((cache.get(url) as T) ?? null) : null));
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(!!url);
+  const [loading, setLoading] = useState(!!url && !cache.has(url));
   const alive = useRef(true);
+
+  const setData = useCallback(
+    (v: T | null | ((prev: T | null) => T | null)) => {
+      setDataState((prev) => {
+        const next = typeof v === "function" ? (v as (p: T | null) => T | null)(prev) : v;
+        if (url && next !== null) cache.set(url, next);
+        return next;
+      });
+    },
+    [url],
+  );
 
   const load = useCallback(
     async (silent = false) => {
       if (!url) return;
-      if (!silent) setLoading(true);
+      if (!silent && !cache.has(url)) setLoading(true);
       try {
         const d = await api<T>(url);
+        cache.set(url, d);
         if (alive.current) {
-          setData(d);
+          setDataState(d);
           setError(null);
         }
       } catch (e) {
@@ -57,6 +79,7 @@ export function useApi<T>(url: string | null, { refreshMs }: { refreshMs?: numbe
 
   useEffect(() => {
     alive.current = true;
+    if (url && cache.has(url)) setDataState(cache.get(url) as T);
     load();
     if (!refreshMs) return () => void (alive.current = false);
     const t = setInterval(() => load(true), refreshMs);
@@ -64,7 +87,7 @@ export function useApi<T>(url: string | null, { refreshMs }: { refreshMs?: numbe
       alive.current = false;
       clearInterval(t);
     };
-  }, [load, refreshMs]);
+  }, [load, refreshMs, url]);
 
   return { data, error, loading, reload: load, setData };
 }

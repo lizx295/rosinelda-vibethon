@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* El modo oscuro lo decide el botón de tema (data-theme), no el sistema operativo */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
  * Identidad de Rosinelda · Vibe Pack (carpeta oficial "Rosinelda": manual de marca y artes)
@@ -80,6 +82,8 @@
   --shadow-soft: var(--shadow);
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  --animate-shake: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
 }
 
 @keyframes rise {
@@ -90,6 +94,109 @@
   0% { transform: scale(0.9); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
+.ic-pop { animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-box: fill-box; transform-origin: center bottom; }
+.ic-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ic-draw 0.6s ease-out forwards; }
+@keyframes ic-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ic-pop, .ic-draw path { animation: none; stroke-dashoffset: 0; } }
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+@keyframes wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.confetti { animation: confetti 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+@keyframes confetti {
+  0% { transform: translateY(-10px) rotate(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(110px) rotate(540deg); opacity: 0; }
+}
+.card-shine { background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.22) 45%, transparent 60%); background-size: 250% 100%; animation: card-shine 3.5s ease-in-out infinite; }
+@keyframes card-shine { 0% { background-position: 130% 0; } 60%, 100% { background-position: -40% 0; } }
+.qr-scan { animation: qr-scan 2.2s ease-in-out infinite alternate; }
+@keyframes qr-scan { from { top: 8px; } to { top: calc(100% - 10px); } }
+@media (prefers-reduced-motion: reduce) { .confetti, .card-shine, .qr-scan { animation: none; } }
+/* Comandas de cocina: papel con borde inferior dentado y una leve inclinación */
+.ticket { transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
+.ticket:hover { transform: rotate(0) translateY(-2px); }
+.ticket-paper { -webkit-mask: radial-gradient(7px at 50% 100%, #0000 98%, #000) 50% / 14px 100%; mask: radial-gradient(7px at 50% 100%, #0000 98%, #000) 50% / 14px 100%; }
+/* Entrada suave de cada pantalla del panel */
+.page-enter { animation: page-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+/* Fondo del panel: manchas suaves de fresa y vainilla */
+.app-bg { background:
+  radial-gradient(40rem 24rem at 100% 0%, color-mix(in oklab, var(--color-rosa, #e81f76) 7%, transparent), transparent 70%),
+  radial-gradient(36rem 26rem at 0% 100%, color-mix(in oklab, #f5c242 9%, transparent), transparent 70%); }
+/* Filas de tablas que se iluminan al pasar */
+main table tbody tr { transition: background-color 0.2s; }
+main table tbody tr:hover { background-color: color-mix(in oklab, var(--accent, #e81f76) 5%, transparent); }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+.dash-blob { animation: dash-blob 12s ease-in-out infinite alternate; }
+@keyframes dash-blob { to { transform: translate(-30px, 20px) scale(1.15); } }
+.donut-seg { animation: donut 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes donut { from { stroke-dasharray: 0 400; } }
+@media (prefers-reduced-motion: reduce) { .dash-blob, .donut-seg { animation: none; } }
+/* Transiciones entre pantallas (View Transitions de React) */
+::view-transition-old(.page-out) { animation: vt-out 0.22s ease-in both; }
+::view-transition-new(.page-in) { animation: vt-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px) scale(0.99); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px) scale(0.99); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+/* Pantalla de espera: las bolas caen sobre el cono, una tras otra, en bucle */
+.loader-scoop { animation: loader-drop 2.4s cubic-bezier(0.3, 1.4, 0.5, 1) infinite both; transform-box: fill-box; transform-origin: center bottom; }
+.loader-s2 { animation-delay: 0.25s; }
+.loader-s3 { animation-delay: 0.5s; }
+.loader-s4 { animation-delay: 0.75s; }
+@keyframes loader-drop {
+  0% { transform: translateY(-90px) scale(0.9); opacity: 0; }
+  18% { transform: translateY(0) scaleY(0.88) scaleX(1.06); opacity: 1; }
+  26% { transform: none; }
+  80% { transform: none; opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+.loader-cone { animation: loader-wiggle 2.4s ease-in-out infinite; transform-origin: 50% 95%; }
+@keyframes loader-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-3deg); } 30% { transform: rotate(2deg); } 40% { transform: rotate(0); } }
+.loader-dots span { animation: loader-dot 1.2s infinite both; }
+.loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes loader-dot { 0%, 80%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .loader-scoop, .loader-cone, .loader-dots span { animation: none; } }
+/* Login */
+.login-bg { background: radial-gradient(60rem 40rem at 10% 0%, #ffe1ee, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, #fff1c9, transparent 60%), #fff8f1; }
+[data-theme="dark"] .login-bg { background: radial-gradient(60rem 40rem at 10% 0%, rgb(232 31 118 / .18), transparent 60%), radial-gradient(50rem 40rem at 100% 100%, rgb(245 194 66 / .1), transparent 60%), var(--bg); }
+.mascot-idle { animation: mascot-idle 3s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes mascot-idle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-3px); } }
+.mascot-jump { animation: mascot-jump 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) infinite alternate; }
+@keyframes mascot-jump { to { transform: translateY(-10px) scale(1.04); } }
+.mascot-blink { animation: mascot-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { .mascot-idle, .mascot-jump, .mascot-blink { animation: none; } }
+/* Menú lateral de chocolate con chispitas y un chorreado en el borde */
+.side-choco {
+  background:
+    radial-gradient(circle at 20% 15%, rgb(232 31 118 / .55) 0 2px, transparent 3px) 0 0 / 60px 60px,
+    radial-gradient(circle at 70% 60%, rgb(245 194 66 / .5) 0 2px, transparent 3px) 0 0 / 70px 70px,
+    radial-gradient(circle at 40% 85%, rgb(113 199 226 / .5) 0 2px, transparent 3px) 0 0 / 80px 80px,
+    linear-gradient(180deg, #5c300d, #3e1f08 70%, #2f1705);
+}
+.side-choco::after {
+  content: ""; position: absolute; top: 0; right: -10px; bottom: 0; width: 10px; pointer-events: none;
+  background: radial-gradient(10px 16px at 0 50%, #3e1f08 98%, transparent) 0 0 / 10px 46px repeat-y;
+  opacity: .9;
+}
+@media (max-width: 1023px) { .side-choco::after { display: none; } }
+/* Aparición al hacer scroll (scroll-driven animations; sin soporte, el contenido se ve normal) */
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  .reveal-zoom { animation: reveal-zoom linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  .reveal-left { animation: reveal-left linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(40px); } }
+@keyframes reveal-zoom { from { opacity: 0; transform: scale(0.85) rotate(-4deg); } }
+@keyframes reveal-left { from { opacity: 0; transform: translateX(-40px); } }
+@media (prefers-reduced-motion: reduce) { .reveal, .reveal-zoom, .reveal-left { animation: none; } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
@@ -109,7 +216,7 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
   -webkit-font-smoothing: antialiased;
 }
-* { border-color: var(--line); }
+@layer base { *, ::before, ::after { border-color: var(--line); } }
 
 /* Transición del modo oscuro: un círculo que se expande desde el botón (View Transitions) */
 ::view-transition-old(root),

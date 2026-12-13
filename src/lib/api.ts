@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { SESSION_COOKIE, verifySession, type Role, type Session } from "./session";
 
 /** Error controlado que se convierte en respuesta JSON con su código HTTP. */
@@ -24,10 +25,28 @@ export async function requireRole(...roles: Role[]): Promise<Session> {
 type Handler<C> = (req: Request, ctx: C) => Promise<unknown>;
 
 /** Envuelve un handler: serializa el resultado y traduce errores a JSON. */
+/** Rutas cuyos cambios se ven en el sitio público (menú, precios, promociones, agotados, datos del local). */
+const PUBLIC_DATA = /\/api\/(products|categories|supplies|promotions|settings|upload|sales\/\d+\/pay|invoices\/\d+\/void)/;
+function affectsPublicSite(url: string) {
+  return PUBLIC_DATA.test(new URL(url).pathname);
+}
+/**
+ * El sitio público se sirve desde el caché de Vercel (rápido). Cuando el panel cambia algo
+ * que se ve ahí, se marca la página como vencida y se regenera en la siguiente visita.
+ */
+function refreshPublicSite() {
+  try {
+    revalidatePath("/");
+  } catch (e) {
+    console.error("[cache] no se pudo refrescar el sitio público", e);
+  }
+}
+
 export function handle<C = unknown>(fn: Handler<C>) {
   return async (req: Request, ctx: C) => {
     try {
       const data = await fn(req, ctx);
+      if (req.method !== "GET" && affectsPublicSite(req.url)) refreshPublicSite();
       if (data instanceof Response) return data;
       return NextResponse.json(data ?? { ok: true });
     } catch (err) {

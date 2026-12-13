@@ -289,6 +289,11 @@ const SETTINGS: Record<string, string> = {
 /* ---------------------------------------------------------------- ejecución */
 
 async function main() {
+  // Protección: la carga borra y recrea todas las tablas. Contra Turso solo con el comando explícito.
+  if (process.env.TURSO_DATABASE_URL && !process.argv.includes("--confirmar-produccion")) {
+    console.error("✗ Esto borraría la base de PRODUCCIÓN en Turso. Si de verdad quieres hacerlo, usa: npm run db:seed:prod");
+    process.exit(1);
+  }
   const c = db();
   console.log("→ Base:", process.env.TURSO_DATABASE_URL ?? "file:local.db");
   console.log("→ Imágenes:", process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob" : "carpeta /public (sin BLOB_READ_WRITE_TOKEN)");
@@ -393,7 +398,8 @@ async function main() {
   let count = 0;
   let rejected = 0;
   const local = new Date(Date.now() - 5 * 3600 * 1000);
-  const elapsedToday = Math.max(1, local.getUTCHours() * 60 + local.getUTCMinutes());
+  // Minutos desde la apertura (09:00 hora local) hasta ahora: las ventas de hoy caen en horario de atención
+  const elapsedToday = Math.max(1, Math.min(local.getUTCHours() * 60 + local.getUTCMinutes() - 9 * 60, 11 * 60));
   for (let day = 6; day >= 0; day--) {
     const n = day === 0 ? 9 : 7 + Math.floor(rand() * 6);
     for (let k = 0; k < n; k++) {
@@ -431,7 +437,8 @@ async function main() {
         user,
       );
       // Fecha retroactiva (hora local 10:00–20:59, guardada en UTC)
-      // Días anteriores: entre 10:00 y 20:59 hora local. Hoy: repartidas entre las 00:00 y la hora actual.
+      // Días anteriores: entre 10:00 y 20:59 hora local. Hoy: repartidas desde las 09:00 hasta la hora actual
+      // (si todavía no abre, en los últimos minutos).
       const when =
         day === 0
           ? `datetime('now', '-${Math.floor(rand() * elapsedToday)} minutes')`

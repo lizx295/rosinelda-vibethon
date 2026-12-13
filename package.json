@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
-    "media": "./scripts/media.sh",
-    "db:check": "tsx --env-file-if-exists=.env.local scripts/check-db.ts"
+    "db:seed": "BLOB_READ_WRITE_TOKEN= tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "db:check": "tsx --env-file-if-exists=.env.local scripts/check-db.ts",
+    "dev:prod": "node --env-file=.env.production.local node_modules/next/dist/bin/next dev",
+    "db:seed:prod": "tsx --env-file=.env.local --env-file=.env.production.local scripts/seed.ts --confirmar-produccion",
+    "db:check:prod": "tsx --env-file=.env.production.local scripts/check-db.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

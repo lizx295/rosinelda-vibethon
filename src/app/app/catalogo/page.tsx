@@ -7,6 +7,7 @@ import { Badge, Button, Card, Empty, ErrorState, Field, Input, Modal, PageHeader
 import { Icon } from "@/components/Icon";
 import { ImageInput } from "@/components/app/ImageInput";
 import { useIsAdmin } from "@/components/app/session";
+import { Photo } from "@/components/Photo";
 
 type Category = { id: number; name: string; slug: string; kind: string; active: number; products: number };
 type Supply = { id: number; name: string; unit: string; stock: number };
@@ -81,7 +82,7 @@ export default function CatalogPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((p) => (
             <Card key={p.id} className={`flex gap-3 p-3 transition ${p.active ? "" : "opacity-60"}`}>
-              <img src={p.image_url ?? ""} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
+              <Photo src={p.image_url} size={80} className="size-20 shrink-0 rounded-xl object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className="truncate font-brand">{p.name}</p>

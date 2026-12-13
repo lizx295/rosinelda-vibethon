@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 
 const FRUITS = [
@@ -13,7 +13,14 @@ const FRUITS = [
 /** Portada con video del local y capas de fruta en parallax (micro-interacción). */
 export function Hero() {
   const layer1 = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
   const text = useRef<HTMLDivElement>(null);
+
+  // Sin animaciones (preferencia del sistema): se queda la imagen fija y no se descarga el video
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) video.current?.pause();
+  }, []);
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -35,9 +42,25 @@ export function Hero() {
 
   return (
     <section className="relative isolate flex min-h-[92dvh] items-end overflow-hidden bg-cafe text-crema">
-      <video className="absolute inset-0 -z-20 size-full object-cover" autoPlay muted loop playsInline poster="/media/videos/hero-poster.jpg" aria-hidden>
-        <source src="/media/videos/hero-vertical.mp4" type="video/mp4" media="(max-width: 640px)" />
-        <source src="/media/videos/hero.mp4" type="video/mp4" />
+      {/* Primer cuadro del video: aparece al instante (horizontal o vertical según la pantalla) */}
+      <picture className="absolute inset-0 -z-30" aria-hidden>
+        <source srcSet="/media/videos/hero-loop-poster-movil.jpg" media="(max-aspect-ratio: 4/5)" />
+        <img src="/media/videos/hero-loop-poster.jpg" alt="" fetchPriority="high" className="size-full object-cover" />
+      </picture>
+      {/* Bucle de 16 s (1,3 MB en computadora, 0,6 MB vertical en celular) que entra con un fundido al estar listo */}
+      <video
+        ref={video}
+        className={`absolute inset-0 -z-20 size-full object-cover transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        onPlaying={() => setReady(true)}
+        aria-hidden
+      >
+        <source src="/media/videos/hero-loop-movil.mp4" type="video/mp4" media="(max-aspect-ratio: 4/5)" />
+        <source src="/media/videos/hero-loop.mp4" type="video/mp4" />
       </video>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1609] via-[#2b1609]/55 to-[#2b1609]/10" />
       {/* Capas parallax: frutas nítidas del manual de marca (archivo "FRUTAS ALTA") */}

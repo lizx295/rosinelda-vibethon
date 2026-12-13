@@ -6,6 +6,8 @@ import type { Product } from "@/lib/queries";
 import { Button, ErrorState, Input, Modal, Select, Skeleton, useToast } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { PaymentDialog } from "@/components/app/PaymentDialog";
+import { Photo } from "@/components/Photo";
+import { IceCreamPreview } from "@/components/app/IceCreamPreview";
 
 type Line = { key: string; productId: number; quantity: number; group?: string };
 type Customer = { id: number; id_type: string; id_number: string; name: string; email: string | null; address: string | null; phone: string | null; points: number };
@@ -204,7 +206,7 @@ export default function PosPage() {
                   const p = byId.get(l.productId)!;
                   return (
                     <li key={l.key} className="flex animate-rise items-center gap-3 py-2.5">
-                      <img src={p.image_url ?? ""} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+                      <Photo src={p.image_url} size={44} className="size-11 shrink-0 rounded-lg object-cover" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-brand text-sm">{p.name}</p>
                         <p className="tabular text-xs text-muted">
@@ -358,7 +360,7 @@ export default function PosPage() {
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-soft transition active:scale-[.97] disabled:opacity-50 enabled:hover:-translate-y-0.5 enabled:hover:border-accent/50"
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-2">
-                      <img src={p.image_url ?? ""} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-enabled:group-hover:scale-105" />
+                      <Photo src={p.image_url} fill sizes="(min-width: 1536px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" className="object-cover transition duration-500 group-enabled:group-hover:scale-105" />
                       {p.promo_percent > 0 && <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-0.5 font-brand text-xs text-white">−{p.promo_percent} %</span>}
                       {n > 0 && <span className="absolute right-2 top-2 grid size-7 animate-pop place-items-center rounded-full bg-primary font-brand text-sm text-primary-ink">{n}</span>}
                       {out && <span className="absolute inset-x-0 bottom-0 bg-danger/90 py-1 text-center font-brand text-xs text-white">Sin stock</span>}
@@ -518,7 +520,7 @@ function Builder({
         state === "on" ? "border-accent bg-accent/5" : "border-line hover:border-accent/40 hover:bg-surface-2"
       }`}
     >
-      <img src={p.image_url ?? ""} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
+      <Photo src={p.image_url} size={56} className="size-14 shrink-0 rounded-xl object-cover" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-brand text-sm">{short(p.name)}</span>
         <span className="tabular text-xs text-muted">{formatMoney(p.price_cents)}</span>
@@ -618,20 +620,7 @@ function Builder({
 
         {/* Vista previa en vivo */}
         <div className="rounded-2xl bg-surface-2 p-4 md:sticky md:top-20 md:self-start">
-          <svg viewBox="0 0 120 150" className="mx-auto h-36" aria-hidden>
-            {flavors.slice().reverse().map((f, ri) => {
-              const idx = flavors.length - 1 - ri;
-              return <circle key={`${idx}-${f.id}`} cx={60 + (idx === 1 ? 7 : idx === 2 ? -5 : 0)} cy={70 - idx * 22} r="24" fill={f.color ?? "#F6E7B8"} stroke="#5C3317" strokeWidth="2" style={{ animation: "pop .35s both" }} />;
-            })}
-            {tops.length > 0 && flavors.length > 0 && <path d={`M44 ${62 - (flavors.length - 1) * 22} q16 -14 32 0`} stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />}
-            {base?.slug === "vaso" ? (
-              <path d="M34 80 H86 L80 140 H40 Z" fill="#fff" stroke="#5C3317" strokeWidth="2" />
-            ) : base?.slug === "canasta" ? (
-              <path d="M30 80 Q60 72 90 80 L80 120 Q60 128 40 120 Z" fill="#E2A65A" stroke="#5C3317" strokeWidth="2" />
-            ) : (
-              <path d="M36 82 H84 L62 146 Q60 150 58 146 Z" fill={base ? (base.slug === "cono-waffle" ? "#D9944A" : "#E8B36B") : "none"} stroke="#5C3317" strokeWidth="2" strokeDasharray={base ? "0" : "4 4"} />
-            )}
-          </svg>
+          <IceCreamPreview base={base} flavors={flavors} toppings={tops} className="mx-auto h-56 w-auto md:h-64" />
           <ul className="mt-2 space-y-1 text-sm">
             <li className="flex items-center justify-between gap-2">
               <span className={base ? "" : "text-muted"}>{base?.name ?? "Sin base"}</span>
