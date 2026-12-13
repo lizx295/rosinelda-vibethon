@@ -12,6 +12,7 @@ Todo funciona contra la base de datos en **Turso**. No hay datos escritos en el 
 > **Producción:** https://rosinelda-heladeria.vercel.app
 > **Gestión:** https://rosinelda-heladeria.vercel.app/login
 > **Repositorio:** https://github.com/lizx295/rosinelda-vibethon
+> **Pitch en video (3:05):** https://youtu.be/FBuTM5Hu0yA
 >
 > Cada commit en `main` se publica solo en Vercel (repositorio conectado).
 
