@@ -1,20 +1,31 @@
 /**
- * Vista previa ilustrada del helado mientras se arma: base, bolas apiladas con el color
- * de cada sabor y cada topping dibujado a su manera. Todo en SVG, sin imágenes externas.
+ * Vista previa ilustrada del helado mientras se arma, en estilo plano (sin contornos):
+ * bolas de dos tonos con brillo y puntitos agrupadas sobre el recipiente, una de ellas
+ * derritiéndose, y cada topping dibujado a su manera. Todo en SVG, sin imágenes externas.
  * Cada pieza nueva entra con una animación corta (respeta "reducir movimiento").
  */
 
 type Part = { id: number; slug: string; color: string | null };
+type Pt = { cx: number; cy: number };
 
 const W = 200;
-const RIM = 150; // altura del borde de la base
-const R = 33; // radio de cada bola
+const RIM = 150; // borde superior del recipiente
+const R = 34; // radio de cada bola
 
-function shade(hex: string | null, f: number) {
+function rgb(hex: string | null) {
   const h = (hex ?? "#f6e7b8").replace("#", "");
   const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
-  const ch = (s: number) => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
-  return `rgb(${ch(16)} ${ch(8)} ${ch(0)})`;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+/** Oscurece (k < 1). */
+function shade(hex: string | null, k: number) {
+  const [r, g, b] = rgb(hex).map((v) => Math.max(0, Math.min(255, Math.round(v * k))));
+  return `rgb(${r} ${g} ${b})`;
+}
+/** Aclara hacia el blanco (k entre 0 y 1). */
+function tint(hex: string | null, k: number) {
+  const [r, g, b] = rgb(hex).map((v) => Math.round(v + (255 - v) * k));
+  return `rgb(${r} ${g} ${b})`;
 }
 
 /** Generador pseudoaleatorio fijo: el mismo dibujo en cada render. */
@@ -23,229 +34,166 @@ function rng(seed: number) {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-/** Contorno de bola servida con cuchara: casi esférica, con la base rugosa donde se raspó. */
-function scoopPath(cx: number, cy: number, r: number, seed: number) {
-  const rand = rng(seed * 97 + 13);
-  const n = 34;
-  const pts = Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2; // 0 = derecha, PI/2 = abajo
-    const bottom = Math.max(0, Math.sin(a)); // 1 en la base, 0 arriba
-    const rough = bottom > 0.45 ? (rand() - 0.35) * 0.16 * bottom : (rand() - 0.5) * 0.035;
-    const rr = r * (1 + rough) * (1 - bottom * 0.1);
-    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.94] as const;
-  });
-  // Curva suave que pasa por todos los puntos (Catmull-Rom → Bézier)
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  return d + "Z";
+/**
+ * Posición de cada bola, en el orden en que se eligieron:
+ * 1 → al centro · 2 → lado a lado · 3 → dos abajo y la tercera arriba, por detrás.
+ */
+function layout(n: number): Pt[] {
+  const y = RIM - 12;
+  if (n === 1) return [{ cx: 100, cy: y }];
+  if (n === 2) return [{ cx: 79, cy: y - 2 }, { cx: 122, cy: y }];
+  if (n >= 3) return [{ cx: 77, cy: y }, { cx: 124, cy: y + 2 }, { cx: 101, cy: y - 40 }];
+  return [];
 }
 
-function scoopCenters(n: number, base: string | null) {
-  const offs = [0, 6, -5];
-  // La bola de abajo asoma por encima del borde del recipiente y el resto queda dentro
-  const first = base === "canasta" ? 116 : base === "vaso" ? 118 : 124;
-  return Array.from({ length: n }, (_, i) => ({ cx: W / 2 + offs[i], cy: first - i * (R * 0.8) }));
+/* ---------------------------------------------------------------- recipientes */
+
+function Lattice({ clip, color, step, width }: { clip: string; color: string; step: number; width: number }) {
+  return (
+    <g clipPath={`url(#${clip})`} stroke={color} strokeWidth={width} opacity=".85">
+      {Array.from({ length: 14 }, (_, i) => <path key={`a${i}`} d={`M${10 + i * step} 130 l90 140`} />)}
+      {Array.from({ length: 14 }, (_, i) => <path key={`b${i}`} d={`M${10 + i * step} 270 l90 -140`} />)}
+    </g>
+  );
 }
 
 function Base({ slug }: { slug: string | null }) {
   if (slug === "vaso") {
     return (
       <g className="ic-pop">
-        <path d="M58 146 H142 L130 246 Q100 252 70 246 Z" fill="#fffaf3" stroke="#5c300d" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M61 168 H139 L137 186 H63 Z" fill="#e81f76" />
-        <path d="M55 140 H145 Q147 146 145 150 H55 Q53 146 55 140Z" fill="#fff" stroke="#5c300d" strokeWidth="2.5" />
-        <text x="100" y="214" textAnchor="middle" fontSize="11" fontFamily="var(--font-myriad), sans-serif" fontWeight="700" fill="#5c300d">Rosinelda</text>
+        <path d="M56 146 H144 L133 248 Q100 254 67 248 Z" fill="#fffaf3" />
+        <path d="M118 146 H144 L133 248 Q124 250 112 251 Z" fill="#f1e7da" />
+        <path d="M61 176 H139 L137 196 H63 Z" fill="#e81f76" />
+        <path d="M52 140 H148 V152 H52 Z" fill="#f6ede1" />
+        <text x="100" y="225" textAnchor="middle" fontSize="11" fontFamily="var(--font-myriad), sans-serif" fontWeight="700" fill="#5c300d">Rosinelda</text>
       </g>
     );
   }
   if (slug === "canasta") {
+    const d = "M48 146 H152 L138 232 Q100 242 62 232 Z";
     return (
       <g className="ic-pop">
         <defs>
-          <clipPath id="ic-canasta">
-            <path d="M48 146 Q100 136 152 146 L138 206 Q100 222 62 206 Z" />
-          </clipPath>
+          <clipPath id="ic-canasta"><path d={d} /></clipPath>
         </defs>
-        <path d="M48 146 Q100 136 152 146 L138 206 Q100 222 62 206 Z" fill="#e2a65a" />
-        <g clipPath="url(#ic-canasta)" stroke="#b87a34" strokeWidth="2" opacity=".8">
-          {Array.from({ length: 12 }, (_, i) => <path key={`a${i}`} d={`M${30 + i * 12} 130 l60 100`} />)}
-          {Array.from({ length: 12 }, (_, i) => <path key={`b${i}`} d={`M${30 + i * 12} 230 l60 -100`} />)}
-        </g>
-        <path d="M48 146 Q100 136 152 146 L138 206 Q100 222 62 206 Z" fill="none" stroke="#5c300d" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M44 146 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0" fill="#eab468" stroke="#5c300d" strokeWidth="2" />
+        <path d={d} fill="#f5c873" />
+        <Lattice clip="ic-canasta" color="#e7a648" step={13} width={4} />
+        <path d="M122 146 H152 L138 232 Q130 236 118 238 Z" fill="#000" opacity=".06" />
       </g>
     );
   }
   const waffle = slug === "cono-waffle";
   const known = slug === "cono-galleta" || waffle;
+  const d = "M56 146 H144 L104 252 Q100 258 96 252 Z";
+  if (!known) {
+    return <path d={d} fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 6" opacity=".3" strokeLinejoin="round" />;
+  }
   return (
-    <g className={known ? "ic-pop" : ""}>
+    <g className="ic-pop">
       <defs>
-        <clipPath id="ic-cono">
-          <path d="M62 148 H138 L102 250 Q100 254 98 250 Z" />
-        </clipPath>
+        <clipPath id="ic-cono"><path d={d} /></clipPath>
       </defs>
-      <path d="M62 148 H138 L102 250 Q100 254 98 250 Z" fill={known ? (waffle ? "#d48a3c" : "#ebbd73") : "none"} />
-      {known && (
-        <g clipPath="url(#ic-cono)" stroke={waffle ? "#9c5d1f" : "#c99146"} strokeWidth={waffle ? 2.5 : 1.6} opacity={waffle ? 0.9 : 0.6}>
-          {Array.from({ length: waffle ? 10 : 6 }, (_, i) => <path key={`a${i}`} d={`M${40 + i * (waffle ? 14 : 22)} 140 l70 120`} />)}
-          {Array.from({ length: waffle ? 10 : 6 }, (_, i) => <path key={`b${i}`} d={`M${40 + i * (waffle ? 14 : 22)} 260 l70 -120`} />)}
-        </g>
-      )}
-      <path
-        d="M62 148 H138 L102 250 Q100 254 98 250 Z"
-        fill="none"
-        stroke="#5c300d"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-        strokeDasharray={known ? undefined : "6 6"}
-        opacity={known ? 1 : 0.5}
-      />
-      {known && <path d="M60 146 Q100 156 140 146" fill="none" stroke="#5c300d" strokeWidth="2.5" />}
+      <path d={d} fill={waffle ? "#f1b862" : "#f7d595"} />
+      <Lattice clip="ic-cono" color={waffle ? "#d9913a" : "#e9b867"} step={waffle ? 12 : 18} width={waffle ? 4 : 3} />
+      <path d="M118 146 H144 L104 252 Q102 255 100 256 Z" fill="#000" opacity=".06" />
     </g>
   );
 }
 
-function Scoop({ cx, cy, color, seed, above }: { cx: number; cy: number; color: string | null; seed: number; above?: { cx: number; cy: number } }) {
-  const fill = color ?? "#f6e7b8";
+function floorY(slug: string | null) {
+  return slug === "canasta" ? 240 : slug === "vaso" ? 254 : 260;
+}
+
+/* --------------------------------------------------------------------- bolas */
+
+function Scoop({ cx, cy, color, seed }: Pt & { color: string | null; seed: number }) {
+  const c = color ?? "#f6e7b8";
   const id = `ic-s${seed}`;
   const rand = rng(seed * 31 + 7);
-  const d = scoopPath(cx, cy, R, seed);
   return (
     <g className="ic-pop" style={{ transformOrigin: `${cx}px ${cy + R}px` }}>
       <defs>
-        <radialGradient id={`${id}-g`} cx="0.36" cy="0.3" r="0.78">
-          <stop offset="0" stopColor={shade(fill, 1.16)} />
-          <stop offset="0.55" stopColor={fill} />
-          <stop offset="1" stopColor={shade(fill, 0.68)} />
-        </radialGradient>
-        <clipPath id={`${id}-c`}>
-          <path d={d} />
-        </clipPath>
+        <clipPath id={id}><circle cx={cx} cy={cy} r={R} /></clipPath>
       </defs>
-      {/* sombra que la bola proyecta sobre lo que tiene debajo */}
-      <path d={d} fill={`url(#${id}-g)`} />
-      <g clipPath={`url(#${id}-c)`}>
-        {/* textura cremosa: pequeños surcos y burbujas como helado recién servido */}
-        {Array.from({ length: 14 }, (_, i) => {
+      {/* tono oscuro de fondo: queda como media luna abajo a la derecha */}
+      <circle cx={cx} cy={cy} r={R} fill={shade(c, 0.84)} />
+      <g clipPath={`url(#${id})`}>
+        <circle cx={cx - R * 0.08} cy={cy - R * 0.1} r={R * 0.93} fill={c} />
+        {/* borde de la base, donde la cuchara la aplastó */}
+        <ellipse cx={cx} cy={cy + R * 0.95} rx={R} ry={R * 0.3} fill={shade(c, 0.86)} />
+        {/* luz suave arriba a la izquierda */}
+        <circle cx={cx - R * 0.32} cy={cy - R * 0.38} r={R * 0.5} fill={tint(c, 0.4)} opacity=".45" />
+        {/* puntitos de fruta o cacao */}
+        {Array.from({ length: 9 }, (_, i) => {
           const a = rand() * Math.PI * 2;
-          const dist = R * Math.sqrt(rand()) * 0.85;
-          const x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
-          const len = 4 + rand() * 7;
-          return <path key={`s${i}`} d={`M${x} ${y} q${len / 2} ${-2 - rand() * 2} ${len} 0`} fill="none" stroke={shade(fill, 0.8)} strokeWidth="1.3" strokeLinecap="round" opacity=".5" />;
+          const dist = R * (0.15 + rand() * 0.65);
+          return <circle key={i} cx={cx + Math.cos(a) * dist} cy={cy + Math.sin(a) * dist * 0.8} r={0.9 + rand() * 0.9} fill={shade(c, 0.62)} opacity=".7" />;
         })}
-        {Array.from({ length: 9 }, (_, i) => (
-          <circle key={`b${i}`} cx={cx + (rand() - 0.5) * R * 1.5} cy={cy + (rand() - 0.3) * R * 1.2} r={0.8 + rand() * 1.3} fill={shade(fill, 0.72)} opacity=".45" />
-        ))}
-        {/* sombra suave donde se apoya la bola de arriba (contacto natural, sin bordes duros) */}
-        {above && <ellipse cx={above.cx} cy={above.cy + R * 0.78} rx={R * 0.95} ry={R * 0.42} fill="rgb(70 35 12 / .32)" filter="url(#ic-soft)" />}
-        {/* sombreado inferior suave */}
-        <ellipse cx={cx + R * 0.15} cy={cy + R * 0.95} rx={R * 1.1} ry={R * 0.55} fill={shade(fill, 0.7)} opacity=".35" filter="url(#ic-soft)" />
-        {/* brillo principal y reflejo suave */}
-        <ellipse cx={cx - R * 0.38} cy={cy - R * 0.48} rx={R * 0.34} ry={R * 0.17} fill="#fff" opacity=".5" transform={`rotate(-30 ${cx - R * 0.38} ${cy - R * 0.48})`} />
-        <circle cx={cx - R * 0.12} cy={cy - R * 0.66} r={R * 0.06} fill="#fff" opacity=".7" />
       </g>
-      <path d={d} fill="none" stroke={shade(fill, 0.6)} strokeWidth="1.2" opacity=".45" />
+      {/* brillo */}
+      <ellipse cx={cx - R * 0.45} cy={cy - R * 0.42} rx={R * 0.17} ry={R * 0.1} fill="#fff" opacity=".8" transform={`rotate(-35 ${cx - R * 0.45} ${cy - R * 0.42})`} />
     </g>
   );
 }
 
-function Sauce({ cx, cy, color, seed }: { cx: number; cy: number; color: string; seed: number }) {
-  const r = rng(seed);
-  const y = cy - R * 0.32;
-  const drips = [-0.55, -0.05, 0.45].map((k) => ({ x: cx + k * R + (r() - 0.5) * 6, len: 10 + r() * 16 }));
-  return (
-    <g className="ic-draw" fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
-      <path d={`M${cx - R * 0.95} ${y + 6} Q${cx - R * 0.5} ${y - 10} ${cx} ${y} T${cx + R * 0.95} ${y + 4}`} strokeWidth="7" pathLength={1} />
-      {drips.map((d, i) => (
-        <path key={i} d={`M${d.x} ${y + 2} v${d.len}`} strokeWidth="6" pathLength={1} />
-      ))}
-    </g>
-  );
-}
-
-function Cheese({ centers }: { centers: { cx: number; cy: number }[] }) {
-  const r = rng(77);
-  return (
-    <g className="ic-pop" stroke="#fffdf6" strokeWidth="2.4" strokeLinecap="round">
-      {centers.flatMap((c, k) =>
-        Array.from({ length: 16 }, (_, i) => {
-          const a = Math.PI * (1.05 + r() * 0.9);
-          const d = R * (0.25 + r() * 0.65);
-          const x = c.cx + Math.cos(a) * d;
-          const y = c.cy + Math.sin(a) * d;
-          const rot = r() * 180;
-          return <path key={`${k}-${i}`} d={`M${x} ${y} l${Math.cos(rot) * 5} ${Math.sin(rot) * 5}`} />;
-        }),
-      )}
-    </g>
-  );
-}
-
-function Bits({ cx, cy, kind }: { cx: number; cy: number; kind: "granola" | "mani" | "gomitas" }) {
-  const r = rng(kind === "granola" ? 11 : kind === "mani" ? 23 : 37);
-  const colors = kind === "gomitas" ? ["#ff4d6d", "#ffd23f", "#3bceac", "#7b61ff", "#ff8c42"] : kind === "granola" ? ["#c8893d", "#a8682a", "#e0b062"] : ["#d9a35f", "#c48a45"];
-  return (
-    <g className="ic-pop">
-      {Array.from({ length: kind === "gomitas" ? 11 : 14 }, (_, i) => {
-        const a = Math.PI * (1.08 + r() * 0.84);
-        const d = R * (0.2 + r() * 0.72);
-        const x = cx + Math.cos(a) * d;
-        const y = cy + Math.sin(a) * d;
-        const c = colors[i % colors.length];
-        const rot = r() * 180;
-        if (kind === "gomitas") return <rect key={i} x={x - 4} y={y - 2.5} width="8" height="5" rx="2.5" fill={c} stroke="rgb(0 0 0 / .15)" transform={`rotate(${rot} ${x} ${y})`} />;
-        if (kind === "mani") return <ellipse key={i} cx={x} cy={y} rx="3.2" ry="2.3" fill={c} stroke="#8a5a26" strokeWidth=".8" transform={`rotate(${rot} ${x} ${y})`} />;
-        return <path key={i} d={`M${x - 3} ${y} l2.5 -2.6 l3.4 .8 l.6 3 l-3.2 1.6 Z`} fill={c} transform={`rotate(${rot} ${x} ${y})`} />;
-      })}
-    </g>
-  );
-}
-
-function Strawberries({ cx, cy }: { cx: number; cy: number }) {
-  const slices = [
-    { x: cx - R * 0.95, y: cy + 4, rot: -35 },
-    { x: cx + R * 0.95, y: cy + 2, rot: 30 },
-    { x: cx + R * 0.15, y: cy - R * 0.85, rot: 8 },
+/** Helado derritiéndose: gotas que caen de la bola sobre el recipiente. */
+function Melt({ cx, cy, color }: Pt & { color: string | null }) {
+  const c = shade(color, 0.93);
+  const y = cy + R * 0.5;
+  const drops = [
+    { x: cx + R * 0.7, w: 11, len: 18 },
+    { x: cx + R * 0.36, w: 13, len: 34 },
+    { x: cx + R * 0.04, w: 10, len: 22 },
   ];
+  let d = `M${cx - R * 0.3} ${y - 12} L${cx + R * 0.95} ${y - 12} L${cx + R * 0.92} ${y}`;
+  for (const { x, w, len } of drops) d += ` L${x + w / 2} ${y} V${y + len} a${w / 2} ${w / 2} 0 0 1 ${-w} 0 V${y}`;
+  d += ` L${cx - R * 0.3} ${y} Z`;
   return (
-    <g className="ic-pop">
-      {slices.map((s, i) => (
-        <g key={i} transform={`translate(${s.x} ${s.y}) rotate(${s.rot})`}>
-          <path d="M0 -12 C9 -12 12 -2 8 6 C5 11 2 13 0 14 C-2 13 -5 11 -8 6 C-12 -2 -9 -12 0 -12Z" fill="#e2384d" stroke="#9e1b2e" strokeWidth="1.2" />
-          <path d="M0 -8 C5 -8 7 -2 5 4 C3 8 1 9 0 10 C-1 9 -3 8 -5 4 C-7 -2 -5 -8 0 -8Z" fill="#ff8a8f" opacity=".8" />
-          {[[-3, -3], [3, -2], [0, 2], [-2, 6], [2.5, 5]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r=".9" fill="#ffe08a" />)}
-        </g>
+    <g className="ic-pop" style={{ transformOrigin: `${cx}px ${y}px` }}>
+      <path d={d} fill={c} />
+      {drops.map(({ x, w, len }, i) => (
+        <rect key={i} x={x - w / 2 + 2} y={y + len * 0.35} width="2.2" height={len * 0.45} rx="1.1" fill="#fff" opacity=".35" />
       ))}
     </g>
   );
 }
 
-function Wafers({ cx, cy }: { cx: number; cy: number }) {
+/* ------------------------------------------------------------------ toppings */
+
+/** Salsa en capa sobre la bola de arriba, con chorreados. */
+function Sauce({ cx, cy, color, gloss, seed }: Pt & { color: string; gloss: string; seed: number }) {
+  const r = R + 1.5;
+  const rand = rng(seed);
+  const y = cy - 4;
+  const drops = [0.62, 0.22, -0.2, -0.58].map((k) => ({ x: cx + k * R, w: 7 + rand() * 3, len: 6 + rand() * 16 }));
+  let d = `M${cx - r} ${y} A${r} ${r} 0 0 1 ${cx + r} ${y}`;
+  for (const { x, w, len } of drops) d += ` L${x + w / 2} ${y + 2} V${y + len} a${w / 2} ${w / 2} 0 0 1 ${-w} 0 V${y + 2}`;
+  d += ` L${cx - r} ${y} Z`;
   return (
-    <g className="ic-pop" style={{ transformOrigin: `${cx}px ${cy}px` }}>
-      {[{ x: cx - 14, rot: -20 }, { x: cx + 16, rot: 18 }].map((w, i) => (
-        <g key={i} transform={`translate(${w.x} ${cy - R * 0.3}) rotate(${w.rot})`}>
-          <rect x="-5" y="-62" width="10" height="64" rx="5" fill="#f0c66a" stroke="#b9822c" strokeWidth="1.5" />
-          {[-52, -40, -28, -16].map((y) => <path key={y} d={`M-5 ${y} l10 -5`} stroke="#c9913a" strokeWidth="1.4" />)}
-        </g>
-      ))}
+    <g className="ic-pop" style={{ transformOrigin: `${cx}px ${cy - R}px` }}>
+      <defs>
+        <clipPath id={`ic-sauce-${seed}`}><circle cx={cx} cy={cy} r={R + 14} /></clipPath>
+      </defs>
+      <path d={d} fill={color} clipPath={`url(#ic-sauce-${seed})`} />
+      <path d={`M${cx - R * 0.6} ${cy - R * 0.62} q${R * 0.3} -${R * 0.28} ${R * 0.7} -${R * 0.26}`} stroke={gloss} strokeWidth="4" fill="none" strokeLinecap="round" opacity=".8" />
     </g>
   );
 }
 
-function Chantilly({ cx, top }: { cx: number; top: number }) {
+function Cream({ cx, top }: { cx: number; top: number }) {
   return (
-    <g className="ic-pop" style={{ transformOrigin: `${cx}px ${top + 6}px` }} fill="#fffaf2" stroke="#e6d5bf" strokeWidth="1.6">
-      <path d={`M${cx - 24} ${top + 6} q24 -16 48 0 q-6 8 -24 8 q-18 0 -24 -8Z`} />
-      <path d={`M${cx - 17} ${top - 3} q17 -13 34 0 q-5 7 -17 7 q-12 0 -17 -7Z`} />
-      <path d={`M${cx - 10} ${top - 11} q10 -10 20 0 q-4 6 -10 6 q-6 0 -10 -6Z`} />
-      <path d={`M${cx - 3} ${top - 16} q3 -9 8 -12 q-1 7 -2 12Z`} />
+    <g className="ic-pop" style={{ transformOrigin: `${cx}px ${top}px` }}>
+      {[0, 1, 2].map((k) => {
+        const w = 22 - k * 7;
+        const y = top + 4 - k * 9;
+        return (
+          <g key={k}>
+            <path d={`M${cx - w} ${y} q0 -10 ${w} -10 q${w} 0 ${w} 10 q-${w} 7 -${w * 2} 0Z`} fill="#fffdf8" />
+            <path d={`M${cx + w * 0.15} ${y + 3.4} q${w * 0.6} -0.6 ${w * 0.85} -3.4 q0 -6 -${w * 0.4} -8.6 q${w * 0.7} 4 ${w * 0.55} 12Z`} fill="#eee3d3" />
+          </g>
+        );
+      })}
+      <path d={`M${cx - 2} ${top - 20} q2 -9 9 -12 q-3 6 -3 12Z`} fill="#fffdf8" />
     </g>
   );
 }
@@ -253,47 +201,136 @@ function Chantilly({ cx, top }: { cx: number; top: number }) {
 function Cherry({ cx, top }: { cx: number; top: number }) {
   return (
     <g className="ic-pop" style={{ transformOrigin: `${cx}px ${top}px` }}>
-      <path d={`M${cx + 1} ${top - 8} q2 -14 12 -20`} fill="none" stroke="#3f7d2c" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx={cx} cy={top} r="9" fill="#c8102e" stroke="#7a0a1c" strokeWidth="1.4" />
-      <ellipse cx={cx - 3} cy={top - 3} rx="2.6" ry="1.6" fill="#fff" opacity=".6" />
+      <path d={`M${cx + 1} ${top - 9} q-1 -20 16 -34`} stroke="#6f9a3c" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <path d={`M${cx + 13} ${top - 40} q2 -2 6 -3`} stroke="#7a4a2a" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d={`M${cx} ${top + 9} c-10 0 -14 -7 -13 -12 c1 -6 7 -8 11 -5 c1 1 3 1 4 0 c4 -3 10 -1 11 5 c1 5 -3 12 -13 12Z`} fill="#d92a30" />
+      <path d={`M${cx + 3} ${top - 6} c4 -2 8 0 9 4 c1 5 -2 10 -9 11 c4 -3 5 -9 0 -15Z`} fill="#b81d25" />
+      <ellipse cx={cx - 6} cy={top - 3} rx="3.2" ry="2" fill="#fff" opacity=".85" transform={`rotate(-30 ${cx - 6} ${top - 3})`} />
     </g>
   );
 }
 
+/** Barquillo a rayas clavado en una bola. */
+function Wafer({ cx, cy, color }: Pt & { color: string | null }) {
+  const bx = cx + R * 0.3;
+  const by = cy - R * 0.45;
+  return (
+    <g className="ic-pop" style={{ transformOrigin: `${bx}px ${by}px` }}>
+      <g transform={`translate(${bx} ${by}) rotate(28)`}>
+        <defs>
+          <clipPath id="ic-wafer"><rect x="-6.5" y="-78" width="13" height="80" rx="3" /></clipPath>
+        </defs>
+        <rect x="-6.5" y="-78" width="13" height="80" rx="3" fill="#f6cf72" />
+        <g clipPath="url(#ic-wafer)" stroke="#6e3a1a" strokeWidth="6">
+          {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M-12 ${-70 + i * 12} l24 -12`} />)}
+        </g>
+        <ellipse cx="0" cy="-78" rx="6.5" ry="3" fill="#5a2e12" />
+      </g>
+      {/* montoncito de helado donde entra el barquillo */}
+      <ellipse cx={bx} cy={by + 1} rx="8" ry="4.5" fill={color ?? "#f6e7b8"} />
+    </g>
+  );
+}
+
+function Strawberries({ cx, cy }: Pt) {
+  const halves = [
+    { x: cx - R * 0.78, y: cy - R * 0.32, rot: -32 },
+    { x: cx + R * 0.82, y: cy - R * 0.2, rot: 30 },
+  ];
+  return (
+    <g className="ic-pop">
+      {halves.map((s, i) => (
+        <g key={i} transform={`translate(${s.x} ${s.y}) rotate(${s.rot})`}>
+          <path d="M0 -12 C9 -12 12 -3 9 5 C6 11 2 13 0 13 C-2 13 -6 11 -9 5 C-12 -3 -9 -12 0 -12Z" fill="#e8384f" />
+          <path d="M0 -7 C5 -7 7 -2 5 3 C3 7 1 8 0 8 C-1 8 -3 7 -5 3 C-7 -2 -5 -7 0 -7Z" fill="#ff99a2" />
+          {[[-3, -2], [3, -1], [0, 3], [-2, 6], [2.5, 5.5]].map(([x, y], k) => <ellipse key={k} cx={x} cy={y} rx=".8" ry="1.2" fill="#ffe7a6" />)}
+          <path d="M-6 -12 q3 -5 6 -1 q3 -4 6 1 q-6 2 -12 0Z" fill="#5aa13c" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Cheese({ pts }: { pts: Pt[] }) {
+  const rand = rng(77);
+  return (
+    <g className="ic-pop" strokeLinecap="round">
+      {pts.flatMap((c, k) =>
+        Array.from({ length: 12 }, (_, i) => {
+          const a = Math.PI * (1.1 + rand() * 0.8);
+          const d = R * (0.2 + rand() * 0.6);
+          const x = c.cx + Math.cos(a) * d;
+          const y = c.cy + Math.sin(a) * d;
+          const dx = (rand() - 0.5) * 9;
+          const dy = (rand() - 0.5) * 5;
+          return (
+            <g key={`${k}-${i}`}>
+              <path d={`M${x + 0.8} ${y + 1} l${dx} ${dy}`} stroke="#e6dac2" strokeWidth="2.6" />
+              <path d={`M${x} ${y} l${dx} ${dy}`} stroke="#fffdf6" strokeWidth="2.6" />
+            </g>
+          );
+        }),
+      )}
+    </g>
+  );
+}
+
+function Bits({ cx, cy, kind }: Pt & { kind: "granola" | "mani" | "gomitas" }) {
+  const rand = rng(kind === "granola" ? 11 : kind === "mani" ? 23 : 37);
+  const colors = kind === "gomitas" ? ["#ff4d6d", "#ffd23f", "#3bceac", "#7b61ff", "#ff8c42"] : kind === "granola" ? ["#c8893d", "#a8682a", "#e0b062"] : ["#e2b06e", "#c98f4c"];
+  return (
+    <g className="ic-pop">
+      {Array.from({ length: kind === "gomitas" ? 10 : 13 }, (_, i) => {
+        const a = Math.PI * (1.08 + rand() * 0.84);
+        const d = R * (0.2 + rand() * 0.7);
+        const x = cx + Math.cos(a) * d;
+        const y = cy + Math.sin(a) * d;
+        const c = colors[i % colors.length];
+        const rot = rand() * 180;
+        if (kind === "gomitas") return <rect key={i} x={x - 4} y={y - 2.5} width="8" height="5" rx="2.5" fill={c} transform={`rotate(${rot} ${x} ${y})`} />;
+        if (kind === "mani") return <ellipse key={i} cx={x} cy={y} rx="3.2" ry="2.3" fill={c} transform={`rotate(${rot} ${x} ${y})`} />;
+        return <path key={i} d={`M${x - 3} ${y} l2.5 -2.6 l3.4 .8 l.6 3 l-3.2 1.6 Z`} fill={c} transform={`rotate(${rot} ${x} ${y})`} />;
+      })}
+    </g>
+  );
+}
+
+/* ------------------------------------------------------------------ conjunto */
+
 export function IceCreamPreview({ base, flavors, toppings, className = "" }: { base: Part | null; flavors: Part[]; toppings: Part[]; className?: string }) {
   const baseSlug = base?.slug ?? null;
-  const centers = scoopCenters(flavors.length, baseSlug);
-  const top = centers.at(-1) ?? { cx: W / 2, cy: RIM - 16 };
+  const pts = layout(Math.min(flavors.length, 3));
+  const scoops = flavors.slice(0, 3).map((f, i) => ({ ...pts[i], f, i }));
+  // La bola de arriba se dibuja primero (queda detrás de las de abajo)
+  const drawOrder = [...scoops].sort((a, b) => a.cy - b.cy);
+  const top = drawOrder[0];
+  const right = [...scoops].sort((a, b) => b.cx - a.cx)[0];
+  // Se derrite la bola de abajo a la derecha (o la única)
+  const melting = [...scoops].filter((s) => s !== top || scoops.length === 1).sort((a, b) => b.cx - a.cx)[0];
   const has = (slug: string) => toppings.some((t) => t.slug === slug);
-  const topY = flavors.length ? top.cy - R : RIM - 4;
-  const creamTop = has("top-chantilly") ? topY - 20 : topY;
+  const topY = top ? top.cy - R : RIM;
+  const creamTop = has("top-chantilly") ? topY - 22 : topY;
 
   return (
-    <svg viewBox={`0 -40 ${W} 302`} className={className} role="img" aria-label="Vista previa del helado">
-      <defs>
-        <filter id="ic-soft" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3.5" />
-        </filter>
-      </defs>
-      <ellipse cx="100" cy={baseSlug === "canasta" ? 216 : 254} rx="46" ry="5" fill="rgb(0 0 0 / .12)" />
-      {/* Los barquillos van detrás de la bola de arriba, como clavados */}
-      {has("top-barquillo") && flavors.length > 0 && <Wafers cx={top.cx} cy={top.cy} />}
-      {flavors.map((f, i) => (
-        <Scoop key={`${i}-${f.id}`} cx={centers[i].cx} cy={centers[i].cy} color={f.color} seed={i * 50 + f.id} above={centers[i + 1]} />
-      ))}
-      {/* El recipiente va delante: la bola de abajo queda dentro, tapada por el borde */}
+    <svg viewBox={`0 -50 ${W} 316`} className={className} role="img" aria-label="Vista previa del helado">
+      <ellipse cx="100" cy={floorY(baseSlug)} rx="50" ry="5" fill="rgb(0 0 0 / .08)" />
       <Base slug={baseSlug} />
-      {flavors.length > 0 && (
+      {melting && <Melt key={`m-${melting.f.id}-${melting.i}`} cx={melting.cx} cy={melting.cy} color={melting.f.color} />}
+      {drawOrder.map((s) => (
+        <Scoop key={`${s.i}-${s.f.id}`} cx={s.cx} cy={s.cy} color={s.f.color} seed={s.i * 50 + s.f.id} />
+      ))}
+      {top && (
         <>
-          {has("top-chocolate") && <Sauce cx={top.cx} cy={top.cy} color="#4a230c" seed={5} />}
-          {has("top-mora") && <Sauce cx={top.cx} cy={top.cy + 6} color="#8a1538" seed={9} />}
-          {has("top-queso") && <Cheese centers={centers} />}
+          {has("top-chocolate") && <Sauce cx={top.cx} cy={top.cy} color="#4a230c" gloss="#8a5a3a" seed={5} />}
+          {has("top-mora") && <Sauce cx={top.cx} cy={top.cy + 5} color="#7d1340" gloss="#c0507f" seed={9} />}
+          {has("top-queso") && <Cheese pts={scoops} />}
           {has("top-granola") && <Bits cx={top.cx} cy={top.cy} kind="granola" />}
           {has("top-mani") && <Bits cx={top.cx} cy={top.cy + 4} kind="mani" />}
           {has("top-gomitas") && <Bits cx={top.cx} cy={top.cy - 2} kind="gomitas" />}
           {has("top-fresas") && <Strawberries cx={top.cx} cy={top.cy} />}
-          {has("top-chantilly") && <Chantilly cx={top.cx} top={topY} />}
-          {has("top-cereza") && <Cherry cx={top.cx + 2} top={creamTop - 6} />}
+          {has("top-barquillo") && right && <Wafer cx={right.cx} cy={right.cy} color={right.f.color} />}
+          {has("top-chantilly") && <Cream cx={top.cx} top={topY} />}
+          {has("top-cereza") && <Cherry cx={top.cx + 1} top={creamTop - 4} />}
         </>
       )}
       {!flavors.length && toppings.length > 0 && (
