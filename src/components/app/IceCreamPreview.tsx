@@ -48,7 +48,7 @@ function scoopPath(cx: number, cy: number, r: number, seed: number) {
 function scoopCenters(n: number, base: string | null) {
   const offs = [0, 6, -5];
   const first = base === "canasta" ? RIM - 12 : base === "vaso" ? RIM - 10 : RIM - 16;
-  return Array.from({ length: n }, (_, i) => ({ cx: W / 2 + offs[i], cy: first - i * (R * 0.98) }));
+  return Array.from({ length: n }, (_, i) => ({ cx: W / 2 + offs[i], cy: first - i * (R * 0.8) }));
 }
 
 function Base({ slug }: { slug: string | null }) {
@@ -110,7 +110,7 @@ function Base({ slug }: { slug: string | null }) {
   );
 }
 
-function Scoop({ cx, cy, color, seed, shadow }: { cx: number; cy: number; color: string | null; seed: number; shadow?: boolean }) {
+function Scoop({ cx, cy, color, seed, above }: { cx: number; cy: number; color: string | null; seed: number; above?: { cx: number; cy: number } }) {
   const fill = color ?? "#f6e7b8";
   const id = `ic-s${seed}`;
   const rand = rng(seed * 31 + 7);
@@ -128,7 +128,6 @@ function Scoop({ cx, cy, color, seed, shadow }: { cx: number; cy: number; color:
         </clipPath>
       </defs>
       {/* sombra que la bola proyecta sobre lo que tiene debajo */}
-      {shadow && <ellipse cx={cx + 2} cy={cy + R * 0.86} rx={R * 0.92} ry={R * 0.2} fill="rgb(40 20 8 / .22)" />}
       <path d={d} fill={`url(#${id}-g)`} />
       <g clipPath={`url(#${id}-c)`}>
         {/* textura cremosa: pequeños surcos y burbujas como helado recién servido */}
@@ -142,13 +141,15 @@ function Scoop({ cx, cy, color, seed, shadow }: { cx: number; cy: number; color:
         {Array.from({ length: 9 }, (_, i) => (
           <circle key={`b${i}`} cx={cx + (rand() - 0.5) * R * 1.5} cy={cy + (rand() - 0.3) * R * 1.2} r={0.8 + rand() * 1.3} fill={shade(fill, 0.72)} opacity=".45" />
         ))}
-        {/* base rugosa más oscura donde la cuchara raspó */}
-        <path d={`M${cx - R * 1.2} ${cy + R * 0.55} Q${cx} ${cy + R * 0.95} ${cx + R * 1.2} ${cy + R * 0.55} V${cy + R * 1.3} H${cx - R * 1.2}Z`} fill={shade(fill, 0.78)} opacity=".55" />
+        {/* sombra suave donde se apoya la bola de arriba (contacto natural, sin bordes duros) */}
+        {above && <ellipse cx={above.cx} cy={above.cy + R * 0.78} rx={R * 0.95} ry={R * 0.42} fill="rgb(70 35 12 / .32)" filter="url(#ic-soft)" />}
+        {/* sombreado inferior suave */}
+        <ellipse cx={cx + R * 0.15} cy={cy + R * 0.95} rx={R * 1.1} ry={R * 0.55} fill={shade(fill, 0.7)} opacity=".35" filter="url(#ic-soft)" />
         {/* brillo principal y reflejo suave */}
         <ellipse cx={cx - R * 0.38} cy={cy - R * 0.48} rx={R * 0.34} ry={R * 0.17} fill="#fff" opacity=".5" transform={`rotate(-30 ${cx - R * 0.38} ${cy - R * 0.48})`} />
         <circle cx={cx - R * 0.12} cy={cy - R * 0.66} r={R * 0.06} fill="#fff" opacity=".7" />
       </g>
-      <path d={d} fill="none" stroke={shade(fill, 0.55)} strokeWidth="1.4" opacity=".7" />
+      <path d={d} fill="none" stroke={shade(fill, 0.6)} strokeWidth="1.2" opacity=".45" />
     </g>
   );
 }
@@ -268,12 +269,17 @@ export function IceCreamPreview({ base, flavors, toppings, className = "" }: { b
 
   return (
     <svg viewBox={`0 -40 ${W} 302`} className={className} role="img" aria-label="Vista previa del helado">
+      <defs>
+        <filter id="ic-soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" />
+        </filter>
+      </defs>
       <ellipse cx="100" cy={baseSlug === "canasta" ? 216 : 254} rx="46" ry="5" fill="rgb(0 0 0 / .12)" />
       {/* Los barquillos van detrás de la bola de arriba, como clavados */}
       {has("top-barquillo") && flavors.length > 0 && <Wafers cx={top.cx} cy={top.cy} />}
       <Base slug={baseSlug} />
       {flavors.map((f, i) => (
-        <Scoop key={`${i}-${f.id}`} cx={centers[i].cx} cy={centers[i].cy} color={f.color} seed={i * 50 + f.id} shadow={i > 0} />
+        <Scoop key={`${i}-${f.id}`} cx={centers[i].cx} cy={centers[i].cy} color={f.color} seed={i * 50 + f.id} above={centers[i + 1]} />
       ))}
       {flavors.length > 0 && (
         <>
